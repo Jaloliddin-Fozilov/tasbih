@@ -23,9 +23,11 @@ class TasbihRepository {
 
   /// Yozishlarni birlashtirish oynasi.
   ///
-  /// 2021-yilgi kod bitta bosishda 20 ta platform channel chaqiruvi qilardi
-  /// (`saveValues` 4 marta × 5 ta kalit). Debounce tez bosishda diskni
-  /// himoya qiladi.
+  /// 2021-yilgi `changerPlus()` da `saveValues` ning to'rtta chaqiruv joyi
+  /// bor, lekin ular bitta bosishda birga ishlamaydi: uchtasi bir-birini
+  /// istisno qiluvchi shoxlarda, bittasi esa oxirida shartsiz. Demak har
+  /// bosishda **2 marta** chaqiriladi — 2 × 5 = 10 ta yozuv. Yangi kod
+  /// buning o'rniga bitta debounce qilingan yozuv qiladi.
   static const Duration writeDebounce = Duration(milliseconds: 300);
 
   final SharedPreferences _prefs;
