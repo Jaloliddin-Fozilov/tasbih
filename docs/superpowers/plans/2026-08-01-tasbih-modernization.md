@@ -29,6 +29,7 @@ Bular **har bir task**ga tegishli. Har qanday qadam bulardan birini buzsa — qa
 - **Har fayl bitta mas'uliyatga ega.** 200–400 qator odatiy, 800 maksimum.
 - **Har task oxirida `flutter analyze` 0 issue qaytarishi shart.**
 - **Commit formati:** `<type>: <description>` — `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
+- **Git staging.** Faqat task nomlagan fayllar stage qilinadi. **`git add -A`, `git add .` va yalang'och `git add -u` taqiqlangan** — ishchi katalogda boshqa tasklarga tegishli commit qilinmagan o'zgarishlar bor va ular jim-jitlik bilan commit'ga tushib ketadi. Yo'l bilan cheklangan shakl (`git add -u lib/`) ruxsat etilgan. `git rm` mahalliy o'zgarishi bor faylda rad etadi — bunday holatda avval o'zgarish yangi faylga ko'chirilganini tekshiring, keyin `-f` qo'shing.
 - **Toolchain qulflangan: Flutter 3.44.8 / Dart 3.12.2, stable, macOS arm64.** Golden'lar aynan shu muhitda olingan va taqqoslash **nol dopusk** bilan (`LocalFileComparator`) bajariladi. Boshqa SDK yoki boshqa host glif antialiasing'ini o'zgartiradi va to'rttala golden'ni refactor'ga aloqasi bo'lmagan sababdan yiqitadi. Reja tugagunicha `flutter upgrade` qilinmaydi.
 
 ### Qat'iy qiymatlar (o'zgartirilmaydi)
@@ -3229,7 +3230,10 @@ Fon va mandala to'g'ri ko'rinishini, ilova ravon ishlashini tekshiring.
 - [ ] **Step 13: Commit**
 
 ```bash
-git add -A assets/ lib/ test/
+git add assets/images/background.webp assets/images/image.webp
+git add lib/screens/light_screen.dart lib/widgets/tasbih_button.dart
+git add test/golden/golden_helper.dart test/golden/goldens/
+git add -u assets/ lib/ test/
 git commit -m "perf: convert assets to WebP and cap decoded image memory
 
 background.png was 3543x4961 and image.png 2500x2500, decoding to
@@ -3611,8 +3615,15 @@ Eng past faylga test qo'shing. `lib/main.dart` past bo'lishi normal — u faqat 
 
 - [ ] **Step 6: Commit**
 
+`coverage/` commit qilinmaydi — u generatsiya qilinadigan artefakt. Avval uni `.gitignore` ga qo'shing:
+
 ```bash
-git add test/widgets/ analysis_options.yaml coverage/ 2>/dev/null; git add -u
+grep -qxF 'coverage/' .gitignore || printf '\n# Test coverage output\ncoverage/\n' >> .gitignore
+```
+
+```bash
+git add test/widgets/ analysis_options.yaml .gitignore
+git add -u lib/ test/
 git commit -m "test: add widget interaction tests and tighten lints
 
 Covers the flows a user actually performs: tapping the counter, the
