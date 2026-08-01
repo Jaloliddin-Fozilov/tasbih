@@ -41,7 +41,7 @@ Bular **har bir task**ga tegishli. Har qanday qadam bulardan birini buzsa — qa
 - **Test fixture'larida har bir maydonga BOSHQA qiymat bering.** Ikki maydon bir xil qiymat tutsa, ularni almashtirib yuborgan xato ko'rinmaydi va test o'tib ketadi. Bu Task 9 da haqiqatan sodir bo'ldi: `currentToSave: 12` va `textCountAllToSave: 12` bir xil edi, natijada kalitlarni almashtirib yuboradigan mutant testlardan **omon o'tdi** — ya'ni maydon↔kalit tarjimasi bilan shug'ullanadigan qatlamning asosiy vazifasi umuman tekshirilmagan edi.
 - **"O'lik kod"ga o'xshaydigan uchta narsa — tegmang.** Uchalasi ham ko'rinishga ta'sir qiladi va uchalasini ham tozalash golden'larni yiqitadi:
   1. `Border.all(color: Colors.transparent)` — shaffof, lekin default `width: 1.0` bolani har tomondan 1 px ichkariga suradi. O'chirilsa panel har o'qda 2 px kichrayadi. (`total_badge.dart`, `dhikr_label.dart`)
-  2. `SingleChildScrollView` — ichidagi `Container` `SafeArea` maydonidan baland, ya'ni u haqiqatan scroll qiladi. O'chirilsa `RenderFlex overflow`. (`light_screen.dart`)
+  2. `SingleChildScrollView` — **qurilmaga bog'liq**, va golden'lar uni himoya QILMAYDI. Task 14 review'i o'lchagan: nol insetli golden sirtida bola (2344) viewport (2344) bilan teng, scroll umuman yo'q va uni olib tashlash bit-ma-bit bir xil render beradi. Real qurilmada esa (inset 100/60) viewport 2195 ga tushadi, scroll 149 px bo'ladi va olib tashlash `DhikrLabel` ni **74.5 px siljitadi**. `RenderFlex overflow` esa **bo'lmaydi** — `takeException()` `null` qaytaradi, chunki `Container` clamp qilinadi va markazlashgan `Column` qaytadan markazlashadi. (`light_screen.dart`)
   3. `kToolbarHeight` (= **56**) — eski kod `AppBar().preferredSize.height` yozgan, u default AppBar yaratib 56 qaytaradi. Ekrandagi AppBar esa `toolbarHeight: 45`. Uni 45 ga "tuzatish" layoutni 11 px siljitadi. (`light_screen.dart`)
 - **Brief — rejaning muzlatilgan nusxasi.** Reja bajarilish davomida tuzatilsa, allaqachon ajratilgan brief'ga bu yetib bormaydi. Bu haqiqatan sodir bo'ldi: fixture-distinctness qoidasi qo'shilgan commit'dan **keyingi** commit uni buzdi, chunki o'sha taskning brief'i qoidadan oldin ajratilgan edi. Yangi global qoida qo'shilganda uni ishlab turgan tasklarning dispatch matnida ham takrorlang.
 - **Testni sindirib ko'ring.** Yangi test yozganda uni ataylab buzilgan implementatsiyaga qarshi ishga tushiring. Test yashil bo'lib qolsa, u hech narsani himoya qilmaydi. Bu loyihada shu usul uch xil bo'sh testni ochdi: kanonikalizatsiya tufayli maydonlarni umuman taqqoslamagan tenglik testi, yetishmayotgan gliflar bir xil kvadrat bo'lgani uchun ikonkalarga ko'r golden'lar, va nuqsonni kutilgan natija sifatida qotirib qo'ygan test.
@@ -3276,6 +3276,10 @@ Agar fonda banding ko'rinsa, 3-qadamni `-q 95` bilan qayta bajaring. Yana ko'rin
 ```
 
 - [ ] **Step 8: Golden yordamchisidagi asset yo'llarini yangilash**
+
+> 🔴 **Bu qadam Task 15 dagi eng xavfli joy.** `precacheAppImages()` widget'lar bilan **aynan bir xil `ImageProvider`** ni yechishi shart. Widget `ResizeImage(AssetImage(...), height: 2016)` ga o'tsa, lekin yordamchi yalang'och `AssetImage(...)` ni yechsa — kesh kaliti mos kelmaydi, precache **noto'g'ri yozuvni** isitadi, golden'lar rasmsiz kadr oladi, va o'sha bo'sh kadr yangi baseline'ga **muzlatib qo'yiladi**.
+>
+> Ya'ni test yashil bo'ladi va xato faqat qurilmada ko'rinadi. Yo'lni ham, provider turini ham birga o'zgartiring.
 
 `test/golden/golden_helper.dart` da:
 
