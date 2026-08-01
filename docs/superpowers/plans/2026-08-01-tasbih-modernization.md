@@ -33,7 +33,8 @@ Bular **har bir task**ga tegishli. Har qanday qadam bulardan birini buzsa — qa
 - **Faqat Android.** `ios/`, `web/`, `macos/`, `windows/`, `linux/` o'chiriladi.
 - **Yangi runtime dependency qo'shilmaydi.** Faqat mavjudlari yangilanadi; `animated_rotation` o'chiriladi.
 - **Lokal production build taqiqlangan.** `flutter build …` ishlatilmaydi. `flutter run`, `flutter run --release`, `flutter test`, `flutter analyze`, `flutter pub get` — ruxsat etilgan.
-- **Barcha widget parametrlari `named` + `required`.** Positional parametr ishlatilmaydi (spec 3.3 — 8 ta positional argument chalkashligi shundan kelib chiqqan).
+- **Barcha widget parametrlari `named` + `required`.** Qoida **ikki va undan ortiq** parametrli konstruktorlarga tegishli — u spec 3.3 dagi muammodan kelib chiqqan, ya'ni `FirstTheme` ga uzatilgan 8 ta positional argumentdan, ularning to'rttasi `int` edi va o'rnini almashtirsangiz kompilyator hech narsa demasdi. Bitta parametrli xususiy konstruktor (masalan `TasbihRepository(this._prefs)`) bu xavfni tug'dirmaydi va o'zgartirilmaydi.
+- **`SharedPreferencesAsync` / `SharedPreferencesWithCache` ga O'TMANG**, garchi paket hujjatlari "legacy API" deb tavsiya qilsa ham. Eski API har bir kalitga `flutter.` prefiksini qo'shadi — qurilmadagi haqiqiy kalitlar `flutter.allToSave` ko'rinishida. Yangi API prefiks qo'shmaydi va Android'da DataStore backend'iga o'tadi, ya'ni **mavjud har bir foydalanuvchining hisoblagichi nolga tushadi**. `SharedPreferences.getInstance()` da qoling; `setPrefix()` hech qachon chaqirilmaydi.
 - **Har fayl bitta mas'uliyatga ega.** 200–400 qator odatiy, 800 maksimum.
 - **Har task oxirida `flutter analyze` 0 issue qaytarishi shart.**
 - **Commit formati:** `<type>: <description>` — `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
@@ -1809,7 +1810,13 @@ class TasbihRepository {
       total: math.max(0, _prefs.getInt(keyTotal) ?? 0),
       dhikrIndex:
           (_prefs.getInt(keyDhikrIndex) ?? 0).clamp(0, DhikrCatalog.all.length - 1),
-      cycleCount: math.max(0, _prefs.getInt(keyCycleCount) ?? 0),
+      // Pol -1, 0 emas. 2021-yilgi `changerPlus()` zikr almashganda
+      // `textCountAll = -1` qo'yib DARHOL diskka yozadi (main.dart:138-145),
+      // keyin `++` bilan 0 ga aylantirib qayta yozadi. Ikkala yozuv ham
+      // fire-and-forget, ya'ni jarayon o'sha oraliqda o'lsa diskda `-1`
+      // qoladi. Uni 0 ga clamp qilish sikl aylanishini bir bosishga
+      // siljitadi — ya'ni bu qonuniy eski qiymat, buzilgan ma'lumot emas.
+      cycleCount: math.max(-1, _prefs.getInt(keyCycleCount) ?? 0),
     );
   }
 
