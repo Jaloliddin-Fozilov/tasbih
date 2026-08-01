@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tasbih/main.dart';
+import 'package:tasbih/app.dart';
+import 'package:tasbih/data/tasbih_repository.dart';
+import 'package:tasbih/state/tasbih_controller.dart';
 
 import 'golden_helper.dart';
 
@@ -20,7 +22,16 @@ void main() {
 
     await prepareSurface(tester);
     await precacheAppImages(tester);
-    await tester.pumpWidget(MyApp());
+    final TasbihRepository repository = await TasbihRepository.open();
+    await tester.pumpWidget(
+      TasbihApp(
+        controller: TasbihController(
+          repository: repository,
+          initial: repository.load(),
+          vibrate: (int _) {},
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await expectLater(
@@ -42,7 +53,16 @@ void main() {
 
     await prepareSurface(tester);
     await precacheAppImages(tester);
-    await tester.pumpWidget(MyApp());
+    final TasbihRepository repository = await TasbihRepository.open();
+    await tester.pumpWidget(
+      TasbihApp(
+        controller: TasbihController(
+          repository: repository,
+          initial: repository.load(),
+          vibrate: (int _) {},
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await expectLater(
@@ -63,7 +83,16 @@ void main() {
 
     await prepareSurface(tester);
     await precacheAppImages(tester);
-    await tester.pumpWidget(MyApp());
+    final TasbihRepository repository = await TasbihRepository.open();
+    await tester.pumpWidget(
+      TasbihApp(
+        controller: TasbihController(
+          repository: repository,
+          initial: repository.load(),
+          vibrate: (int _) {},
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await expectLater(
@@ -84,7 +113,16 @@ void main() {
 
     await prepareSurface(tester);
     await precacheAppImages(tester);
-    await tester.pumpWidget(MyApp());
+    final TasbihRepository repository = await TasbihRepository.open();
+    await tester.pumpWidget(
+      TasbihApp(
+        controller: TasbihController(
+          repository: repository,
+          initial: repository.load(),
+          vibrate: (int _) {},
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Субҳааналлоҳ'));
