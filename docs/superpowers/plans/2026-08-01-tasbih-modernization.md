@@ -1013,7 +1013,14 @@ Create `android/app/proguard-rules.pro`:
 
 # vibration plugin — platform channel orqali reflection bilan chaqiriladi.
 -keep class com.benjaminabel.vibration.** { *; }
+
+# device_info_plus — vibration 3.x uni vibration_platform_interface orqali
+# tortadi. To'g'ridan-to'g'ri ishlatilmasa ham, plugin registrant uni ro'yxatga
+# oladi va u ham platform channel orqali chaqiriladi.
+-keep class dev.fluttercommunity.plus.device_info.** { *; }
 ```
+
+> `device_info_plus` bu loyihaga `pubspec.yaml` orqali emas, `vibration 3.2.0` ning tranzitiv bog'liqligi sifatida kirgan. Uni tekshirish: `flutter pub deps --style=compact | grep device_info`.
 
 - [ ] **Step 7: Eski Groovy fayllarni o'chirish**
 
@@ -3499,7 +3506,7 @@ linter:
     - use_super_parameters
 ```
 
-- [ ] **Step 4: Analyze**
+- [ ] **Step 4: Analyze va formatlash**
 
 Run:
 ```bash
@@ -3509,6 +3516,18 @@ flutter analyze
 Expected: `No issues found!`
 
 Yangi lint'lar issue ko'rsatsa, ularni tuzating (odatda `const` qo'shish yoki `await` qo'yish).
+
+Keyin formatlashni tekshiring:
+
+```bash
+dart format --set-exit-if-changed lib/ test/
+```
+
+Expected: exit 0, `Formatted 0 files`.
+
+Farq bo'lsa `dart format lib/ test/` ni ishga tushiring va natijani `flutter test` bilan qayta tekshiring. Formatlash render'ga ta'sir qilmaydi — golden'lar o'zgarmasligi kerak. Agar o'zgarsa, bu formatlash emas, boshqa narsa: to'xtang va sababni toping.
+
+> Nega aynan shu yerda: Task 3 gacha bo'lgan eski fayllar `dart format` toza emas edi, lekin ularning hammasi Task 14 da o'chirildi. Ya'ni bu qadam faqat yangi yozilgan kodni tekshiradi va katta "reflow" diff'i hosil qilmaydi.
 
 - [ ] **Step 5: Coverage o'lchash**
 

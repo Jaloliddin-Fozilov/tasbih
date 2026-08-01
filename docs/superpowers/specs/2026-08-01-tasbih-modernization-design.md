@@ -27,7 +27,11 @@ foydalanuvchi ko'radigan hech narsani o'zgartirmasdan.
 | `build()` da I/O | Bor (cheksiz loop) | **Yo'q** |
 | targetSdk | 30 (Play qabul qilmaydi) | **36** |
 | Test coverage | 0% (test soxta) | **≥ 80%** |
-| UI ko'rinishi | — | **piksel-ma-piksel o'zgarmagan** |
+| UI ko'rinishi | — | **golden baseline'ga nisbatan piksel-ma-piksel o'zgarmagan** (quyidagi izohga qarang) |
+
+> **"O'zgarmagan" nimaga nisbatan.** Golden baseline (8.1-bo'lim) Material 2 ni **Flutter 3.44.8 renderi bilan** yozib oladi. Play Store'dagi binar esa 2021-yilgi Flutter 2.x bilan qurilgan. Ikki SDK orasida Material 2 renderida qoldiq farq bo'lishi mumkin va uni eski toolchain'siz o'lchab bo'lmaydi.
+>
+> Ya'ni testlar isbotlaydigan narsa: **refactor ko'rinishni o'zgartirmadi**. Ular isbotlamaydigan narsa: natija Play'dagi ilova bilan pikselgacha bir xil. `useMaterial3: false` bu farqni minimallashtiradi (M3 default'i AppBar uslubi, elevation va typography'ni sezilarli o'zgartirar edi), lekin nolga tushirmaydi. Bu farqni baholashning yagona yo'li — yangi build'ni qurilmada eski o'rnatilgan versiya bilan yonma-yon solishtirish.
 
 ---
 
