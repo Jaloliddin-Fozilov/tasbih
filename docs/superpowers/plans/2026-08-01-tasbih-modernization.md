@@ -3799,6 +3799,22 @@ Bu R8 va signing'ni birgalikda tekshiradi. Qo'lda tekshiring:
 - Theme almashadi
 - Ilovani yopib qayta oching → **hisob saqlangan** (SharedPreferences ishlayapti)
 
+**Edge-to-edge — alohida va sinchkovlik bilan tekshiring.** Bu golden testlar **printsipial ravishda** ushlay olmaydigan yagona xavf: Flutter widget testlari Android tizim panellari insetlarini simulyatsiya qilmaydi.
+
+`targetSdk 30 → 36` majburiy edi (Play talabi), lekin Android 15+ da u edge-to-edge'ni majburiy qiladi — ilova oynasi status bar va navigatsiya paneli **ortiga cho'ziladi**. Android 16 da `windowOptOutEdgeToEdgeEnforcement` butunlay e'tiborsiz qoldiriladi, ya'ni bu o'zgarishdan qochib bo'lmaydi.
+
+Loyihadagi holat: `LightScreen` `SafeArea` bilan o'ralgan, **`DarkScreen` esa yo'q** va u `SizedBox(height: MediaQuery.of(context).size.height)` ishlatadi — edge-to-edge'da bu qiymat tizim panellari maydonini ham o'z ichiga oladi.
+
+Har ikki ekranda tekshiring:
+- Matn status bar yoki soat ostiga kirib ketmayaptimi
+- Pastdagi gesture bar hisoblagich yoki "Жами:" ustiga tushmayaptimi
+- `RenderFlex overflow` sariq-qora chizig'i yo'qmi
+- Qurilmani burab ko'ring (landscape)
+
+Agar muammo topilsa — bu **haqiqiy regressiya**, garchi golden'lar yashil bo'lsa ham. `DarkScreen` ga `SafeArea` qo'shish yechim bo'lishi mumkin; u golden'larni o'zgartiradi, shuning uchun farqni qo'lda ko'rib chiqib qayta baseline qilish kerak bo'ladi.
+
+> Bu punkt tashlab ketilmaydi. Qurilma bo'lmasa, Play'ga **internal testing** trekiga yuklab, real telefonda tekshiring — production'ga emas.
+
 - [ ] **Step 5: Eski ma'lumot bilan migratsiyani tekshirish — kritik**
 
 Bu qadam mavjud foydalanuvchilar ma'lumoti saqlanishini tasdiqlaydi.
