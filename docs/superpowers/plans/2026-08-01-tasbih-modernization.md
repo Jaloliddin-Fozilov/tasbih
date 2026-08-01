@@ -6,7 +6,9 @@
 
 **Architecture:** Qatlamli struktura (`models` → `data` → `state` → `screens`/`widgets`), holat boshqaruvi Flutter'ning o'z `ValueNotifier` / `ValueListenableBuilder` juftligida — yangi runtime dependency yo'q. Android tomoni Kotlin DSL Gradle'ga o'tadi. "UI o'zgarmadi" da'vosi golden testlar bilan isbotlanadi: baseline refactor'dan **oldin** olinadi.
 
-**Tech Stack:** Flutter (stable), Dart 3, `shared_preferences ^2.5.5`, `vibration ^3.2.0`, AGP 8.11.1, Gradle 8.14, Kotlin 2.2.20, Java 17.
+**Tech Stack:** Flutter 3.44.8 (stable), Dart 3.12.2, `shared_preferences ^2.5.5`, `vibration ^3.2.0`, AGP 9.0.1, Gradle 9.1.0, Kotlin 2.3.20, Java 17.
+
+> **Task 2 dan keyin yangilandi.** Spec'dagi Android jadvali `main` kanalidan olingan edi (AGP 8.11.1 / Gradle 8.14 / Kotlin 2.2.20). O'lchash ko'rsatdiki `stable` **AGP 9 avlodida**. Sabab: `main` checkout 4 oy eski (2026-03-25), `stable 3.44.8` esa 2026-07-23 da chiqqan — ya'ni katta raqamli main kanalda eskiroq Android toolchain turgan. Tasdiqlangan qiymatlar: `docs/superpowers/plans/toolchain-verified.md`.
 
 **Spec:** `docs/superpowers/specs/2026-08-01-tasbih-modernization-design.md`
 **Branch:** `chore/modernization-2026`
@@ -246,6 +248,8 @@ Expected: AGP versiyasi, Kotlin versiyasi, Gradle distribution URL, `gradle.prop
 - [ ] **Step 6: Tekshirilgan qiymatlarni yozib qo'yish**
 
 `docs/superpowers/plans/toolchain-verified.md` faylini yarating. 5-qadamdagi **haqiqiy** qiymatlarni yozing (quyidagilar main kanalidagi qiymatlar — ular bilan solishtiring, farq bo'lsa haqiqiysini yozing):
+
+> **Bajarilgan (2026-08-01).** O'lchash natijasi: Gradle **9.1.0**, AGP **9.0.1**, Kotlin **2.3.20** — ya'ni quyidagi shablondagi uchta raqam noto'g'ri chiqdi. Qolganlari to'g'ri edi. Haqiqiy fayl `docs/superpowers/plans/toolchain-verified.md` da; quyidagisi tarixiy shablon sifatida qoldirilgan.
 
 ```markdown
 # Tekshirilgan toolchain qiymatlari
@@ -814,7 +818,7 @@ flutter create --platforms=<name> . if ever needed."
 - Consumes: `docs/superpowers/plans/toolchain-verified.md` (Task 2)
 - Produces: qurilmada ishlaydigan Android build; `namespace` va `applicationId` = `uz.iportal.tasbih01.tasbih`
 
-> Quyidagi versiya raqamlari main kanalidan. **Task 2 da yozilgan `toolchain-verified.md` bilan solishtiring** va farq bo'lsa o'shanikini ishlating.
+> Quyidagi qiymatlar **stable kanalda o'lchangan** (`docs/superpowers/plans/toolchain-verified.md`, Flutter 3.44.8). Ular spec'dagi AGP 8 jadvalidan farq qiladi — spec eskirgan main kanalidan olingan edi. Shubha bo'lsa `flutter create` shabloni bilan solishtiring, spec bilan emas.
 
 - [ ] **Step 1: Gradle wrapper versiyasini yangilash**
 
@@ -825,7 +829,7 @@ distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
 zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
-distributionUrl=https\://services.gradle.org/distributions/gradle-8.14-all.zip
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.1.0-all.zip
 ```
 
 - [ ] **Step 2: `gradle.properties` ni yangilash**
@@ -835,9 +839,15 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-8.14-all.zip
 ```properties
 org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError
 android.useAndroidX=true
+# This newDsl flag was added by the Flutter template
+android.newDsl=false
+# This builtInKotlin flag was added by the Flutter template
+android.builtInKotlin=false
 ```
 
-`android.enableJetifier=true` **ataylab olib tashlandi**. Jetifier har bir dependency'ning bytecode'ini support-library'dan AndroidX'ga qayta yozadi. Loyihaning hech bir dependency'si eski support-library'dan foydalanmaydi, ya'ni u faqat build'ni sekinlashtiradi.
+Oxirgi ikkita flag — **opt-out**. Ularsiz loyiha AGP 9 ning yangi DSL'iga va built-in Kotlin'iga o'tib ketadi; Flutter shabloni buni qilmaydi, shuning uchun biz ham qilmaymiz.
+
+`android.enableJetifier=true` **olib tashlandi** — u AGP 9 da butunlay yo'q qilingan va shablonda ham mavjud emas. (U har bir dependency'ning bytecode'ini support-library'dan AndroidX'ga qayta yozardi va build'ni sekinlashtirardi.)
 
 - [ ] **Step 3: `settings.gradle.kts` yaratish**
 
@@ -865,8 +875,8 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "8.11.1" apply false
-    id("org.jetbrains.kotlin.android") version "2.2.20" apply false
+    id("com.android.application") version "9.0.1" apply false
+    id("org.jetbrains.kotlin.android") version "2.3.20" apply false
 }
 
 include(":app")
@@ -913,8 +923,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    // Flutter Gradle Plugin Android va Kotlin plugin'laridan keyin qo'llanishi shart.
+    // Flutter Gradle Plugin Android plugin'idan keyin qo'llanishi shart.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -935,10 +944,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
         // O'ZGARTIRILMAYDI: Play Store yangilanishni shu ID bo'yicha bog'laydi.
         applicationId = "uz.iportal.tasbih01.tasbih"
@@ -952,6 +957,10 @@ android {
         create("release") {
             keyAlias = keystoreProperties.getProperty("keyAlias")
             keyPassword = keystoreProperties.getProperty("keyPassword")
+            // DIQQAT — bu ikki chaqiruv turli bazaga nisbatan hal bo'ladi va
+            // ularni "izchillik uchun" bir xil qilish signing'ni buzadi:
+            //   file("key.jks")                  -> android/app/key.jks   (:app moduli)
+            //   rootProject.file("key.properties") -> android/key.properties
             storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
             storePassword = keystoreProperties.getProperty("storePassword")
         }
@@ -970,10 +979,19 @@ android {
     }
 }
 
+kotlin {
+    // AGP 9 / Kotlin 2.x da `kotlinOptions { jvmTarget = ... }` olib tashlangan.
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
 flutter {
     source = "../.."
 }
 ```
+
+> **AGP 9 ogohlantirishi:** `isMinifyEnabled` va `isShrinkResources` — eski DSL nomlari. Loyiha `android.newDsl=false` bilan eski DSL'da qoladi, shuning uchun ular ishlashi kerak. Agar Gradle bu nomlarni tanimasa, **taxmin qilmang** — `flutter create` shabloni va AGP 9 hujjatlaridan haqiqiy nomni toping va hisobotda qayd eting.
 
 - [ ] **Step 6: ProGuard qoidalarini yaratish**
 
@@ -1033,10 +1051,14 @@ Ilovada qo'lda tekshiring: tugmani 3 marta bosing → ilovani yoping → qayta o
 git add android/
 git commit -m "chore(android): migrate Gradle to Kotlin DSL and modern toolchain
 
-Gradle 6.7 -> 8.14, AGP 4.1.0 -> 8.11.1, Kotlin 1.5.0 -> 2.2.20,
+Gradle 6.7 -> 9.1.0, AGP 4.1.0 -> 9.0.1, Kotlin 1.5.0 -> 2.3.20,
 Java 8 -> 17, compileSdk 31 -> 36, targetSdk 30 -> 36, minSdk 16 -> 24.
 targetSdk 30 is below the Play Store floor, so the app could not be
 updated at all before this.
+
+Versions come from the stable-channel flutter create template, not from
+the design spec: the spec's AGP 8 table was measured on a main-channel
+checkout four months older than current stable.
 
 namespace moves to build.gradle.kts (AGP 8 removed the manifest
 package attribute). applicationId is unchanged so Play still treats
