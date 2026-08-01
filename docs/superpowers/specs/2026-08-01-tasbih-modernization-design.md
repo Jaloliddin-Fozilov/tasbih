@@ -20,8 +20,12 @@ foydalanuvchi ko'radigan hech narsani o'zgartirmasdan.
 | Mezon | Hozir | Maqsad |
 |---|---|---|
 | `flutter analyze` | 3 error, 1 warning, 6 info | **0 issue** |
-| Rasm xotirasi | ~91 MiB | **< 15 MiB** |
-| Rasm assetlari (fayl hajmi) | 4.7 MB | **< 400 KB** |
+| Rasm xotirasi | ~91 MiB | **< 15 MiB** → ✅ **13.9 MB** o'lchandi |
+| Rasm assetlari (fayl hajmi) | 4.7 MB | ~~< 400 KB~~ → **522 KB** (quyidagi izohga qarang) |
+
+> **Fayl hajmi maqsadiga ataylab yetilmadi.** 400 KB rejalashtirilgan edi, natija 522 KB. Ortiqcha 130 KB butunlay `image.webp` — mandala **lossless** saqlandi, chunki oltin gradient lossy siqishda banding beradi va u ilovaning eng ko'zga tashlanadigan elementi. Fon esa lossy q88 da — 3 904 ta tekis blokda o'lchandi, banding yo'q (blok std 0.031 → 0.032).
+>
+> Asosiy maqsad — **xotira** — bajarildi: 95.3 MB → 13.9 MB, ya'ni `ImageCache` byudjetining 90.9% i o'rniga 13.2% i.
 | Font (subset — shartli, 6.1) | 784 KB | **< 400 KB yoki o'zgarmaydi** |
 | Disk yozuvi (1 bosish) | 4× | **1×, debounced** |
 | `build()` da I/O | Bor (cheksiz loop) | **Yo'q** |
