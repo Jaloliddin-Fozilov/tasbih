@@ -3682,9 +3682,27 @@ dart format --set-exit-if-changed lib/ test/
 
 Expected: exit 0, `Formatted 0 files`.
 
-Farq bo'lsa `dart format lib/ test/` ni ishga tushiring va natijani `flutter test` bilan qayta tekshiring. Formatlash render'ga ta'sir qilmaydi — golden'lar o'zgarmasligi kerak. Agar o'zgarsa, bu formatlash emas, boshqa narsa: to'xtang va sababni toping.
+**Farq chiqishi kutilmoqda** — Tasklar 8–14 rejadagi kod bloklarini so'zma-so'z ko'chirgan, ular esa Dart 3.12 ning "tall style" formatiga mos emas. Bu ataylab qilingan: har bir task o'z faylini alohida formatlaganida, commit qilingan kod rejadagi listinglardan farq qilib ketardi va review qiyinlashardi.
 
-> Nega aynan shu yerda: Task 3 gacha bo'lgan eski fayllar `dart format` toza emas edi, lekin ularning hammasi Task 14 da o'chirildi. Ya'ni bu qadam faqat yangi yozilgan kodni tekshiradi va katta "reflow" diff'i hosil qilmaydi.
+Shuning uchun formatlash **bir marta, shu yerda** bajariladi:
+
+```bash
+dart format lib/ test/
+```
+
+Expected: bir nechta fayl o'zgaradi. Bu **normal**, regressiya emas — o'zgarish faqat qator uzilishlari, hech qanday token, satr yoki qiymat tegilmaydi.
+
+So'ng majburiy tekshiruv:
+
+```bash
+flutter test && dart format --output=none --set-exit-if-changed lib/ test/
+```
+
+Expected: `All tests passed!` va exit 0.
+
+> Golden'lar formatlashdan **o'zgarmasligi shart** — u render'ga umuman ta'sir qilmaydi. Agar o'zgarsa, bu formatlash emas: to'xtang va sababni toping.
+>
+> Diff kattaligiga qarab uni "shunchaki formatlash" deb o'tkazib yubormang — `git diff --stat` da faqat kutilgan fayllar borligini tekshiring.
 
 - [ ] **Step 5: Coverage o'lchash**
 
