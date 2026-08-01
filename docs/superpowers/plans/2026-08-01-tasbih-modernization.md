@@ -1222,23 +1222,43 @@ class MainActivity: FlutterActivity() {
 
 `package` deklaratsiyasi `namespace` bilan mos bo'lishi shart.
 
-- [ ] **Step 3: Debug build**
+- [ ] **Step 3: Manifest merge'ini qurilmasiz tekshirish**
+
+Qurilma bo'lmasa ham manifest to'g'riligini isbotlash mumkin — AGP manifest'larni birlashtiradi va natijani faylga yozadi:
+
+```bash
+cd android && ./gradlew :app:processDebugMainManifest --no-daemon 2>&1 | tail -15
+```
+
+Expected: `BUILD SUCCESSFUL`. `android:exported` yetishmasa yoki `package` atributi qolgan bo'lsa, aynan shu yerda xato beradi.
+
+So'ng birlashtirilgan natijani ko'ring:
+
+```bash
+find android/../build -name "AndroidManifest.xml" -path "*merged*" 2>/dev/null | head -1 | xargs grep -E "exported|applicationName|package=|queries|PROCESS_TEXT" 2>/dev/null
+```
+
+Tekshiring: `android:exported="true"` bor, `package=` atributi **yo'q**, `<queries>` bloki bor.
+
+- [ ] **Step 4: Qurilmada tekshirish (qurilma mavjud bo'lsa)**
 
 Run:
+```bash
+flutter devices
+```
+
+Android qurilma/emulyator ko'rinsa:
 ```bash
 flutter run --debug
 ```
+Expected: ilova ochiladi.
 
-Expected: ilova ochiladi. `Namespace not specified` yoki `package attribute` xatosi bo'lmasligi kerak.
-
-- [ ] **Step 4: Release build**
-
-Run:
 ```bash
 flutter run --release
 ```
-
 Expected: ilova ochiladi, vibratsiya ishlaydi, hisob saqlanadi.
+
+> Qurilma bo'lmasa bu qadam o'tkazib yuboriladi va hisobotda shunday qayd etiladi. 3-qadam bu holatda yagona qabul signali.
 
 - [ ] **Step 5: Commit**
 
