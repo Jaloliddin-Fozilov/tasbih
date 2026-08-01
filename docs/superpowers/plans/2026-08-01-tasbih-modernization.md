@@ -29,6 +29,7 @@ Bular **har bir task**ga tegishli. Har qanday qadam bulardan birini buzsa — qa
 - **Har fayl bitta mas'uliyatga ega.** 200–400 qator odatiy, 800 maksimum.
 - **Har task oxirida `flutter analyze` 0 issue qaytarishi shart.**
 - **Commit formati:** `<type>: <description>` — `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
+- **Toolchain qulflangan: Flutter 3.44.8 / Dart 3.12.2, stable, macOS arm64.** Golden'lar aynan shu muhitda olingan va taqqoslash **nol dopusk** bilan (`LocalFileComparator`) bajariladi. Boshqa SDK yoki boshqa host glif antialiasing'ini o'zgartiradi va to'rttala golden'ni refactor'ga aloqasi bo'lmagan sababdan yiqitadi. Reja tugagunicha `flutter upgrade` qilinmaydi.
 
 ### Qat'iy qiymatlar (o'zgartirilmaydi)
 
@@ -790,7 +791,22 @@ Run:
 flutter pub get && flutter test
 ```
 
-Expected: `All tests passed!` — golden testlar host'da ishlaydi, platformaga bog'liq emas.
+Expected: `All tests passed!` (4 ta golden) — golden testlar host'da ishlaydi, platformaga bog'liq emas.
+
+`pub get` `.dart_tool/flutter_build/dart_plugin_registrant.dart` ni qayta yozadi, shuning uchun bu qadam shunchaki formallik emas — platformalar o'chirilgandan keyin haqiqiy smoke test.
+
+> ⚠️ **`pubspec.lock` dagi `win32` / `ffi` pinlarini BEKOR QILMANG.** Task 4 da ular `5.0.3 → 5.15.0` va `2.0.1 → 2.2.0` ga ko'tarilgan, chunki `win32 5.0.3` Dart 3.12 da kompilyatsiya bo'lmaydi (`UnmodifiableUint8ListView` olib tashlangan).
+>
+> Ular `windows/` papkasi tufayli emas, quyidagi zanjir orqali keladi:
+>
+> ```
+> lib/main.dart → package:vibration → vibration_platform_interface
+>   → device_info_plus (shartsiz import)
+>   → device_info_plus_windows.dart (faqat `dart.library.js_interop` da ajraladi)
+>   → ffi + win32
+> ```
+>
+> Ya'ni ular **Android kompilyatsiya grafigida ham bor**. `windows/` ni o'chirish ularni yo'qotmaydi va pin baribir kerak. Agar `pub get` ularni pastga tushirsa yoki `flutter test` `UnmodifiableUint8ListView` xatosi bersa — **to'xtang** va hisobotda qayd eting.
 
 - [ ] **Step 4: Commit**
 
@@ -2950,13 +2966,27 @@ flutter test test/golden/screens_golden_test.dart
 
 Expected: `All tests passed!`
 
-> **`--update-goldens` ISHLATMANG.** Agar test yiqilsa, refactor ko'rinishni o'zgartirgan. Flutter farq rasmlarini `test/golden/failures/` ga yozadi — ularni ochib, farqni toping va **kodni** tuzating, golden'ni emas.
+> **`--update-goldens` ISHLATMANG.** Agar test yiqilsa, refactor ko'rinishni o'zgartirgan. Flutter farq rasmlarini `test/golden/failures/` ga yozadi (u `.gitignore` da) — ularni ochib, farqni toping va **kodni** tuzating, golden'ni emas.
 >
 > Tez-tez uchraydigan sabablar:
 > - `kToolbarHeight` o'rniga `45` yozilgan (11px siljish)
 > - `useMaterial3: false` `AppTheme.of()` da tushib qolgan
 > - dialogdagi `Column` ga `mainAxisSize: MainAxisSize.min` qo'shilgan
 > - `withValues(alpha:)` o'rniga boshqa qiymat
+> - `setUpAll(loadGoldenFonts)` `setUpAll(loadAndikaFont)` ga qaytarilgan — bu MaterialIcons'ni o'chiradi, AppBar ikonkalari bo'sh kvadratga aylanadi va **gate ikonkalarga ko'r bo'lib qoladi**
+
+Kutilayotgan MD5'lar (o'zgarmasligi shart):
+
+```
+e13c51c476b255adb985b1ea7d198f72  dark_screen.png
+a1630297cc640f30d8ef7cb3abb54e77  dhikr_picker_dialog.png
+a44f1d61b78ffa141c053c24838fef9a  light_screen.png
+727dd74ac6be7c7f3ac24735a0226a56  light_screen_long_dhikr.png
+```
+
+Tekshirish: `md5 -r test/golden/goldens/*.png`
+
+> **Golden'lar nimani himoya QILMAYDI.** Ular faqat birinchi kadrni oladi: bosishdan keyingi holat, tugmaning aylanishi (`15°` / `300 ms` / `Curves.linear`), hisoblash mantig'i, 1–2-zikrlar va dialogdan tanlagandan keyingi ekran **qamrab olinmagan**. Bularni unit va widget testlar himoya qiladi (Task 10, 17). "Golden'lar o'tdi" ni "hammasi joyida" deb tushunmang.
 
 - [ ] **Step 9: Barcha testlarni ishga tushirish**
 
@@ -2985,7 +3015,8 @@ Qo'lda tekshiring:
 - [ ] **Step 11: Commit**
 
 ```bash
-git add -A lib/ test/
+git add lib/ test/golden/screens_golden_test.dart
+git add -u lib/
 git commit -m "refactor: replace the god-object MyApp with a layered architecture
 
 main.dart drops from 258 lines to 25 and now only wires the layers
@@ -3455,6 +3486,32 @@ void main() {
 
     expect(find.text('YOPISH'), findsNothing);
     expect(find.text('Субҳааналлоҳ'), findsOneWidget);
+  });
+
+  testWidgets('tugma har bosishda 15 gradusga buriladi (300ms, linear)',
+      (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    AnimatedRotation rotation() =>
+        tester.widget<AnimatedRotation>(find.byType(AnimatedRotation));
+
+    // Golden testlar faqat birinchi kadrni oladi, ya'ni tugma har doim
+    // burchak 0 da suratga tushadi. Aylanish parametrlarini FAQAT shu test
+    // himoya qiladi — ularsiz Task 13 da 15 gradusni 30 ga o'zgartirib
+    // yuborish sezilmay qoladi.
+    expect(rotation().turns, 0.0);
+    expect(rotation().duration, const Duration(milliseconds: 300));
+    expect(rotation().curve, Curves.linear);
+
+    await tester.tap(find.byType(TasbihButton));
+    await tester.pump();
+
+    expect(rotation().turns, closeTo(15 / 360, 1e-9));
+
+    await tester.tap(find.byType(TasbihButton));
+    await tester.pump();
+
+    expect(rotation().turns, closeTo(30 / 360, 1e-9));
   });
 
   testWidgets('reset ikonkasi hisoblagichlarni nollaydi',
