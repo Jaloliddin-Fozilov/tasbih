@@ -1139,12 +1139,24 @@ embedding and the vibration plugin, both reached only via native code."
 
 **Files:**
 - Modify: `android/app/src/main/AndroidManifest.xml`
+- Modify: `android/app/src/debug/AndroidManifest.xml`
+- Modify: `android/app/src/profile/AndroidManifest.xml`
 
 **Interfaces:**
 - Consumes: `namespace` (Task 6)
-- Produces: targetSdk 36 bilan mos manifest
+- Produces: targetSdk 36 bilan mos manifest — **ilova shu taskgacha umuman build bo'lmaydi**
 
-- [ ] **Step 1: Manifestni to'liq almashtirish**
+> **Uchchala manifestda ham `package=` bor.** AGP 8+ bu atributni **har bir source-set manifestida** rad etadi, faqat `main` da emas. Faqat `main` ni tuzatsangiz, debug va profile build'lar baribir yiqiladi.
+>
+> Tekshirish:
+> ```bash
+> find android -name "AndroidManifest.xml" -exec grep -l 'package=' {} \;
+> ```
+> Task oxirida bu buyruq **hech narsa qaytarmasligi** kerak.
+
+> **Task 6 ning yashil natijasi bu yerni qamramaydi.** `:app:tasks` va `:app:signingReport` — konfiguratsiya vaqtidagi tasklar, ular manifest merger'ni umuman ishga tushirmaydi. Hozir `targetSdk` 36 ga yechiladi, launcher activity'da `<intent-filter>` bor va `android:exported` yo'q — ya'ni merger xato beradi va **ilova hozir qurilmaydi**. Task 7 aynan shu blokerni ochadi.
+
+- [ ] **Step 1: Asosiy manifestni to'liq almashtirish**
 
 `android/app/src/main/AndroidManifest.xml` ni quyidagiga almashtiring:
 
@@ -1203,7 +1215,34 @@ O'zgarishlar:
 - `SplashScreenDrawable` meta-data **olib tashlandi** — deprecated, zamonaviy Flutter uni e'tiborsiz qoldiradi
 - `VIBRATE` ruxsati **saqlandi** — `vibration` paketi uchun kerak
 
-- [ ] **Step 2: `MainActivity` joyi to'g'riligini tekshirish**
+- [ ] **Step 2: `debug` va `profile` manifestlaridan `package=` ni olib tashlash**
+
+Ikkalasi bir xil tuzilishga ega va faqat `<manifest>` tegidagi ikkinchi qator o'zgaradi.
+
+`android/app/src/debug/AndroidManifest.xml` va `android/app/src/profile/AndroidManifest.xml` — **ikkalasida ham** quyidagi ikki qatorni:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="uz.iportal.tasbih01.tasbih">
+```
+
+bittasiga almashtiring:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+```
+
+Fayllarning qolgan mazmuni (`INTERNET` ruxsati va izoh) **tegilmaydi** — u Flutter'ning hot reload uchun kerak.
+
+Tekshiring:
+
+```bash
+find android -name "AndroidManifest.xml" -exec grep -l 'package=' {} \;
+```
+
+Expected: **bo'sh chiqish**. Birorta fayl qaytsa, u hali tuzatilmagan.
+
+- [ ] **Step 3: `MainActivity` joyi to'g'riligini tekshirish**
 
 Run:
 ```bash
@@ -1222,7 +1261,7 @@ class MainActivity: FlutterActivity() {
 
 `package` deklaratsiyasi `namespace` bilan mos bo'lishi shart.
 
-- [ ] **Step 3: Manifest merge'ini qurilmasiz tekshirish**
+- [ ] **Step 4: Manifest merge'ini qurilmasiz tekshirish**
 
 Qurilma bo'lmasa ham manifest to'g'riligini isbotlash mumkin — AGP manifest'larni birlashtiradi va natijani faylga yozadi:
 
@@ -1240,7 +1279,7 @@ find android/../build -name "AndroidManifest.xml" -path "*merged*" 2>/dev/null |
 
 Tekshiring: `android:exported="true"` bor, `package=` atributi **yo'q**, `<queries>` bloki bor.
 
-- [ ] **Step 4: Qurilmada tekshirish (qurilma mavjud bo'lsa)**
+- [ ] **Step 5: Qurilmada tekshirish (qurilma mavjud bo'lsa)**
 
 Run:
 ```bash
@@ -1260,7 +1299,7 @@ Expected: ilova ochiladi, vibratsiya ishlaydi, hisob saqlanadi.
 
 > Qurilma bo'lmasa bu qadam o'tkazib yuboriladi va hisobotda shunday qayd etiladi. 3-qadam bu holatda yagona qabul signali.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add android/app/src/main/AndroidManifest.xml
