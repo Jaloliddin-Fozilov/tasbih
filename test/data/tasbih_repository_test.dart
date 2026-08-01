@@ -58,7 +58,6 @@ void main() {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'currentToSave': -3,
         'allToSave': -99,
-        'textCountAllToSave': -1,
       });
       final TasbihRepository repository = await TasbihRepository.open();
 
@@ -66,7 +65,33 @@ void main() {
 
       expect(snapshot.current, 0);
       expect(snapshot.total, 0);
-      expect(snapshot.cycleCount, 0);
+    });
+
+    test('cycleCount -1 saqlanib qoladi (qonuniy eski qiymat)', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'textCountAllToSave': -1,
+      });
+      final TasbihRepository repository = await TasbihRepository.open();
+
+      expect(
+        repository.load().cycleCount,
+        -1,
+        reason: '2021-yilgi changerPlus() inkrementdan oldin -1 yozadi; '
+            'uni 0 ga ko\'tarish tsiklni bir bosishga siljitadi',
+      );
+    });
+
+    test('cycleCount chegaradan past qiymat -1 ga clamp qilinadi', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'textCountAllToSave': -5,
+      });
+      final TasbihRepository repository = await TasbihRepository.open();
+
+      expect(
+        repository.load().cycleCount,
+        -1,
+        reason: 'chegara olib tashlanmagan, faqat -1 gacha pasaytirilgan',
+      );
     });
   });
 

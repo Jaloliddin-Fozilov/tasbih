@@ -50,7 +50,14 @@ class TasbihRepository {
       total: math.max(0, _prefs.getInt(keyTotal) ?? 0),
       dhikrIndex:
           (_prefs.getInt(keyDhikrIndex) ?? 0).clamp(0, DhikrCatalog.all.length - 1),
-      cycleCount: math.max(0, _prefs.getInt(keyCycleCount) ?? 0),
+      // `-1` — buzilgan qiymat emas, diskdagi **qonuniy** eski qiymat.
+      // 2021-yilgi `changerPlus()` avval `textCountAll = -1` qilib saqlaydi,
+      // so'ng `textCountAll++` qilib yana saqlaydi (main.dart, ~137-149).
+      // Ikkala yozuv ham fire-and-forget: orada jarayon o'lsa, diskda `-1`
+      // qoladi. Uni 0 ga ko'tarish tsikl aylanishini bir bosishga siljitadi.
+      // `current`/`total` esa 0 da qoladi — bu assimetriya **ataylab**, uni
+      // "bir xillik uchun" tenglashtirmang.
+      cycleCount: math.max(-1, _prefs.getInt(keyCycleCount) ?? 0),
     );
   }
 
