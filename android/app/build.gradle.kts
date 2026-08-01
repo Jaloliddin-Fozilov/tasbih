@@ -49,12 +49,10 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+            // R8 (minify), resurs qisqartirish va proguard-rules.pro Flutter Gradle
+            // Plugin tomonidan sukut bo'yicha qo'shiladi. Ularni shu yerda qo'lda
+            // yozish `flutter build --no-shrink` ni ishlamaydigan qilib qo'yadi:
+            // plugin `plugins {}` bosqichida ishlaydi, bu blok esa undan keyin.
         }
     }
 }
