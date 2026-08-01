@@ -61,8 +61,15 @@ class _TasbihButtonState extends State<TasbihButton> {
               onTap: _handleTap,
               borderRadius: BorderRadius.circular(180),
               child: Image.asset(
-                'assets/images/image.png',
+                'assets/images/image.webp',
                 width: 250,
+                // Rasm 250 logical px kenglikda chiziladi. 3x DPI da bu 750
+                // fizik piksel — undan kattasini dekod qilish bekor xotira.
+                //
+                // `Image.asset` buni ichkarida
+                // `ResizeImage(AssetImage(...), width: 750)` ga o'giradi —
+                // `precacheAppImages()` aynan shu providerni yechishi shart.
+                cacheWidth: 750,
               ),
             ),
           ],

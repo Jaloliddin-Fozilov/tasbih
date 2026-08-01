@@ -43,12 +43,39 @@ Future<void> loadGoldenFonts() async {
 ///
 /// Bu bo'lmasa `Image.asset` va `DecorationImage` golden olinayotgan paytda
 /// hali bo'sh bo'ladi va rasm o'rniga bo'sh joy chiqadi.
+///
+/// 🔴 Bu ro'yxat widget'lardagi provider'lar bilan **aynan** bir xil bo'lishi
+/// shart — yo'l ham, tur ham, o'lcham ham, policy ham. `ImageCache` kaliti
+/// (`ResizeImageKey`) o'ralgan provider kalitidan tashqari `width`, `height`,
+/// `policy` va `allowUpscaling` ni ham solishtiradi. Bittasi farq qilsa
+/// precache **boshqa** yozuvni isitadi, widget esa golden olinayotganda hali
+/// yuklanmagan bo'ladi va bo'sh kadr baseline'ga muzlab qoladi — testlar
+/// yashil bo'lib qolaveradi, xato faqat qurilmada ko'rinadi.
+///
+/// Manbalar:
+/// * `lib/screens/light_screen.dart` — `DecorationImage.image`
+/// * `lib/widgets/tasbih_button.dart` — `Image.asset(..., cacheWidth: 750)`,
+///   uni Flutter ichkarida `ResizeImage(AssetImage(...), width: 750)` ga
+///   o'giradi (`ResizeImage.resizeIfNeeded`).
+///
+/// Nazorat: precache va widget bir xil kalitni ishlatsa `imageCache.currentSize`
+/// golden olingandan keyin ham **2** bo'lib qoladi; kalitlar farq qilsa 4 ga
+/// chiqadi.
+const List<ImageProvider<Object>> kAppImageProviders = <ImageProvider<Object>>[
+  ResizeImage(
+    AssetImage('assets/images/background.webp'),
+    height: 2016,
+    policy: ResizeImagePolicy.fit,
+  ),
+  ResizeImage(
+    AssetImage('assets/images/image.webp'),
+    width: 750,
+  ),
+];
+
 Future<void> precacheAppImages(WidgetTester tester) async {
   await tester.runAsync(() async {
-    for (final AssetImage provider in <AssetImage>[
-      const AssetImage('assets/images/background.png'),
-      const AssetImage('assets/images/image.png'),
-    ]) {
+    for (final ImageProvider<Object> provider in kAppImageProviders) {
       final ImageStream stream = provider.resolve(ImageConfiguration.empty);
       final Completer<void> completer = Completer<void>();
       late final ImageStreamListener listener;

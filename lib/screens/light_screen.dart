@@ -48,7 +48,19 @@ class LightScreen extends StatelessWidget {
             height: MediaQuery.of(context).size.height - kToolbarHeight,
             decoration: const BoxDecoration(
               image: DecorationImage(
-                image: AssetImage('assets/images/background.png'),
+                // ResizeImage dekod qilinadigan xotirani asset hajmidan
+                // qat'i nazar cheklaydi — kelajakda kimdir kattaroq rasm
+                // qo'yib yuborsa ham himoya ishlaydi.
+                //
+                // Bu provider `test/golden/golden_helper.dart` dagi
+                // `precacheAppImages()` bilan **aynan** bir xil bo'lishi shart
+                // (yo'l, tur, o'lcham, policy). Aks holda kesh kaliti mos
+                // kelmaydi va golden'lar rasmsiz kadr oladi.
+                image: ResizeImage(
+                  AssetImage('assets/images/background.webp'),
+                  height: 2016,
+                  policy: ResizeImagePolicy.fit,
+                ),
                 fit: BoxFit.cover,
               ),
             ),
