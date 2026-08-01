@@ -6,7 +6,7 @@ import 'package:tasbih/main.dart';
 import 'golden_helper.dart';
 
 void main() {
-  setUpAll(loadAndikaFont);
+  setUpAll(loadGoldenFonts);
 
   testWidgets('yorug\' ekran ko\'rinishi', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
