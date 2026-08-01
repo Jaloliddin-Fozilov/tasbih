@@ -21,7 +21,15 @@ Bular **har bir task**ga tegishli. Har qanday qadam bulardan birini buzsa — qa
 
 - **UI piksel-ma-piksel o'zgarmaydi.** Ranglar, o'lchamlar, joylashuv, animatsiya, hisoblash xatti-harakati — hammasi aynan hozirgidek.
 - **`applicationId = "uz.iportal.tasbih01.tasbih"`** — o'zgarmaydi.
-- **SharedPreferences disk kalitlari o'zgarmaydi:** `isDarkToSave`, `currentToSave`, `allToSave`, `textCountToSave`, `textCountAllToSave`. (`countToSave` — o'qilmaydi, yozilmaydi.)
+- **SharedPreferences disk kalitlari o'zgarmaydi:** `isDarkToSave`, `currentToSave`, `allToSave`, `textCountToSave`, `textCountAllToSave`.
+
+  **`countToSave` — ataylab tark etiladi. Bu ma'lumot yo'qotish emas**, quyida isbot:
+
+  Eski kod oltinchi kalitni ham yozadi, lekin u **o'lik holat**. `widget.count` faqat `saveValues()` ga argument bo'ladi (`main.dart:104,120,132,144,155,205`), `:59` da qayta o'qiladi va `:96` da `33` ga qo'yiladi — **hech qanday widget'ga uzatilmaydi**. `home:` da `FirstTheme` ga uzatiladigan sakkiz argument ichida u yo'q, va ekrandagi maxraj `Present(count: textMap[textCount]['count'])` — ya'ni katalogdan, `widget.count` dan emas.
+
+  Ya'ni u har doim `33` ni saqlaydi va hech qachon ko'rinmaydi. Yangi kod uni o'qimaydi va yozmaydi; diskdagi mavjud qiymat **o'chirilmaydi**, shunchaki e'tiborsiz qoldiriladi.
+
+  > Bu ikki marta qayta tekshirilgan (Task 4 va Task 5 review'lari qarama-qarshi xulosa chiqargan edi). Qayta muhokama qilmang — yuqoridagi qator raqamlari bo'yicha tekshiring.
 - **Faqat Android.** `ios/`, `web/`, `macos/`, `windows/`, `linux/` o'chiriladi.
 - **Yangi runtime dependency qo'shilmaydi.** Faqat mavjudlari yangilanadi; `animated_rotation` o'chiriladi.
 - **Lokal production build taqiqlangan.** `flutter build …` ishlatilmaydi. `flutter run`, `flutter run --release`, `flutter test`, `flutter analyze`, `flutter pub get` — ruxsat etilgan.
@@ -1050,7 +1058,27 @@ Run:
 git rm -f android/settings.gradle android/build.gradle android/app/build.gradle
 ```
 
-- [ ] **Step 8: Debug build va qurilmada ishga tushirish**
+- [ ] **Step 8: Gradle konfiguratsiyasini qurilmasiz tekshirish**
+
+Bu taskda **golden gate yo'q** — golden testlar butunlay host'da ishlaydi va Gradle'ga umuman tegmaydi, ya'ni `flutter test` bu yerda hech narsani isbotlamaydi. `flutter build` esa taqiqlangan. Shuning uchun avval artefakt yaratmaydigan Gradle tekshiruvlari:
+
+```bash
+cd android && ./gradlew :app:tasks --no-daemon 2>&1 | tail -20
+```
+
+Expected: Gradle 9.1.0 yuklab olinadi (birinchi marta bir necha daqiqa), so'ng task ro'yxati chiqadi. Bu plugin resolution ishlaganini isbotlaydi — `pluginManagement`, AGP, Kotlin va Flutter Gradle Plugin hammasi yechildi.
+
+```bash
+cd android && ./gradlew :app:signingReport --no-daemon 2>&1 | tail -25
+```
+
+Expected: `Variant: release`, `Config: release`, va `Store: /Users/.../android/app/key.jks` bilan SHA-256 `55:1A:AB:CA:6B:FC:1A:33:...`.
+
+Bu **eng muhim tekshiruv**: agar `storeFile` yo'li noto'g'ri ko'chirilgan bo'lsa (`file()` o'rniga `rootProject.file()`), release variant `key.jks` ni topa olmaydi va bu yerda darhol ko'rinadi — Play'ga yuklaganda emas.
+
+Agar release config debug keystore'ni ko'rsatsa yoki `Store: null` bo'lsa — **to'xtang**, `signingConfigs` bloki noto'g'ri.
+
+- [ ] **Step 9: Debug build va qurilmada ishga tushirish**
 
 Run:
 ```bash
@@ -1066,7 +1094,7 @@ Expected: Gradle 8.14 yuklab olinadi (birinchi marta bir necha daqiqa), so'ng il
 
 Agar `Namespace not specified` yoki `package attribute` xatosi chiqsa — Task 7 hali bajarilmagan; 7-taskni bajarib qaytib keling.
 
-- [ ] **Step 9: Release build R8 bilan ishlashini tekshirish**
+- [ ] **Step 10: Release build R8 bilan ishlashini tekshirish**
 
 Run:
 ```bash
@@ -1077,7 +1105,9 @@ Expected: ilova ochiladi va **barcha funksiyalar ishlaydi** — ayniqsa vibratsi
 
 Ilovada qo'lda tekshiring: tugmani 3 marta bosing → ilovani yoping → qayta oching → hisob saqlanganini ko'ring.
 
-- [ ] **Step 10: Commit**
+> Agar Android qurilma/emulyator mavjud bo'lmasa, 9 va 10-qadamlar o'tkazib yuboriladi va hisobotda shunday qayd etiladi. 8-qadam (`:app:tasks` + `:app:signingReport`) bu holatda yagona qabul signali bo'lib qoladi — u qurilmasiz ham konfiguratsiya to'g'riligini isbotlaydi.
+
+- [ ] **Step 11: Commit**
 
 ```bash
 git add android/
