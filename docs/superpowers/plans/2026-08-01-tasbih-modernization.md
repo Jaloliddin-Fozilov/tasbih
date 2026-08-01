@@ -3089,11 +3089,13 @@ Expected: `All tests passed!`
 Kutilayotgan MD5'lar (o'zgarmasligi shart):
 
 ```
-e13c51c476b255adb985b1ea7d198f72  dark_screen.png
-a1630297cc640f30d8ef7cb3abb54e77  dhikr_picker_dialog.png
-a44f1d61b78ffa141c053c24838fef9a  light_screen.png
-727dd74ac6be7c7f3ac24735a0226a56  light_screen_long_dhikr.png
+e13c51c476b255adb985b1ea7d198f72  dark_screen.png            (Task 15 da o'zgarmadi)
+27593712571ca2ded29c8732b842be97  dhikr_picker_dialog.png
+88e90beee46f70f4c51c17991eb7c49e  light_screen.png
+9a2f10fa8352d2d3a3db4f91ee220ca0  light_screen_long_dhikr.png
 ```
+
+> Bu qiymatlar **Task 15 dan keyingi** baseline. Undan oldingi to'plam (`a1630297…`, `a44f1d61…`, `727dd74a…`) refactor ko'rinishni saqlaganini isbotlash uchun ishlatilgan va o'sha vazifasini bajarib bo'lgan. Task 16–18 uchun yuqoridagi yangi qiymatlar amal qiladi.
 
 Tekshirish: `md5 -r test/golden/goldens/*.png`
 
