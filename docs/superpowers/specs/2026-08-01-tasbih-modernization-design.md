@@ -336,8 +336,16 @@ Hozirgi hisoblash mantig'ida 33 martalik zikrda ekran **0/33 dan 32/33 gacha** k
 `changerPlus()` da shart `textCountAll < count - 1` bo'yicha tekshiriladi, `current` va
 `textCountAll` esa birga oshadi.
 
-**Qaror: bu xatti-harakat o'zgartirilmaydi.** "UI o'zgarmasin" talabiga muvofiq. Yangi
-`TasbihController` aynan shu mantiqni takrorlaydi va unit test bilan qulflanadi.
+**Uchinchi oqibat — dialogdan zikr tanlash siklni qisqartiradi.** `selectText` `cycleCount` ga
+tegmaydi (faqat indeks va `current` ni o'rnatadi). Ya'ni sikl o'rtasida, masalan `cycleCount = 15`
+da boshqa 33 lik zikrni tanlasangiz, ekran `0/33` ko'rsatadi, lekin u **18 bosishdan keyin**
+aylanadi, 33 dan emas.
+
+Bu Task 10 review'ida mutatsion tekshiruv paytida aniqlandi — dastlab spec'da qayd etilmagan edi.
+
+**Qaror: uchchala xatti-harakat ham o'zgartirilmaydi.** "UI o'zgarmasin" talabiga muvofiq. Yangi
+`TasbihController` aynan shu mantiqni takrorlaydi, unit testlar bilan qulflanadi va eski kodga
+qarshi differensial oracle bilan tekshiriladi (Task 10: 7 400 qadam, nol farq).
 
 ---
 
