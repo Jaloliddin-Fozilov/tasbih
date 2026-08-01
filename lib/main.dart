@@ -39,8 +39,17 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+    getValues();
+  }
+
   getValues() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!mounted) {
+      return;
+    }
     setState(() {
       widget.isDark = prefs.getBool('isDarkToSave')!;
       widget.current = prefs.getInt('currentToSave')!;
@@ -94,7 +103,6 @@ class _MyAppState extends State<MyApp> {
         widget.textCountAll,
         widget.count,
       );
-      print('vibration 500');
       Vibration.vibrate(duration: 500);
     });
   }
@@ -115,7 +123,6 @@ class _MyAppState extends State<MyApp> {
           widget.textCount = 0;
           widget.current = 0;
           widget.textCountAll = 0;
-          print('vibration 350');
           Vibration.vibrate(duration: 350);
           widget.saveValues(
             widget.current,
@@ -126,7 +133,6 @@ class _MyAppState extends State<MyApp> {
           );
         } else {
           widget.textCount++;
-          print('vibration 350');
           Vibration.vibrate(duration: 350);
           widget.current = 0;
           widget.textCountAll = -1;
@@ -225,16 +231,21 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    getValues();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        // Ilova 2021-yilda Material 2 da qurilgan. Zamonaviy Flutter'da
+        // useMaterial3 default `true` — u AppBar sarlavha uslubi, elevation,
+        // surface tint va typography'ni o'zgartiradi. Play'dagi versiya bilan
+        // bir xil ko'rinish uchun M2 aniq qulflanadi.
+        useMaterial3: false,
         fontFamily: 'Andika',
         primaryColor: const Color.fromRGBO(2, 25, 69, 1),
         scaffoldBackgroundColor:
             widget.isDark ? Colors.black : const Color.fromRGBO(2, 25, 69, 1),
         textTheme: const TextTheme(
-          bodyText2: TextStyle(
+          // `bodyText2` Material 3 da `bodyMedium` deb qayta nomlangan.
+          bodyMedium: TextStyle(
             color: Color.fromRGBO(224, 191, 94, 1),
           ),
         ),
