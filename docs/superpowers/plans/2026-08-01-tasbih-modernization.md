@@ -319,12 +319,16 @@ Expected: 3 ta `error` — `bodyText2` (`lib/main.dart:234`), `vibration_web` UR
 
 - [ ] **Step 2: Buzilgan generated faylni o'chirish**
 
+Bu fayl git'da **kuzatilmaydi** — u `.gitignore:35` da. Shuning uchun `git rm` emas, oddiy `rm` ishlatiladi (`git rm` "did not match any file(s) known to git" xatosi bilan yiqiladi).
+
 Run:
 ```bash
-git rm lib/generated_plugin_registrant.dart
+rm lib/generated_plugin_registrant.dart
 ```
 
-Bu fayl 2021-yildagi web build'dan qolgan. Zamonaviy Flutter plugin registratsiyasini o'zi generatsiya qiladi va uni `lib/` ichida saqlamaydi. Uni hech qanday kod import qilmaydi.
+Fayl 2021-yildagi web build'dan qolgan. Zamonaviy Flutter plugin registratsiyasini o'zi generatsiya qiladi va uni `lib/` ichida saqlamaydi. Uni hech qanday kod import qilmaydi — lekin u `lib/` ichida bo'lgani uchun `flutter analyze` uni baribir tekshiradi va shundan ikkita error kelib chiqadi.
+
+O'chirilgani commit'da ko'rinmaydi (fayl kuzatilmagan) — bu normal.
 
 - [ ] **Step 3: `pubspec.yaml` dependency joylarini tuzatish**
 
@@ -1013,9 +1017,13 @@ Create `android/app/proguard-rules.pro`:
 
 - [ ] **Step 7: Eski Groovy fayllarni o'chirish**
 
+`android/app/build.gradle` da commit qilinmagan o'zgarish bor — release `signingConfigs` bloki. Shuning uchun oddiy `git rm` uni rad etadi ("the following file has local modifications"). `-f` kerak.
+
+**Buni bajarishdan oldin tekshiring:** 5-qadamdagi `app/build.gradle.kts` da `signingConfigs { create("release") { ... } }` bloki bor va u `keyAlias`, `keyPassword`, `storeFile`, `storePassword` ni `key.properties` dan o'qiydi. Ya'ni o'chirilayotgan mazmun yangi faylga allaqachon ko'chirilgan. Agar ko'chirilmagan bo'lsa — **to'xtang**, avval 5-qadamni tugating: `-f` bilan o'chirsangiz o'sha ish yo'qoladi.
+
 Run:
 ```bash
-git rm android/settings.gradle android/build.gradle android/app/build.gradle
+git rm -f android/settings.gradle android/build.gradle android/app/build.gradle
 ```
 
 - [ ] **Step 8: Debug build va qurilmada ishga tushirish**
