@@ -1209,7 +1209,7 @@ embedding and the vibration plugin, both reached only via native code."
 O'zgarishlar:
 - `package="uz.iportal.tasbih01.tasbih"` **olib tashlandi** — AGP 8 buni qabul qilmaydi, `namespace` uni almashtirdi
 - `android:exported="true"` **qo'shildi** — targetSdk 31+ da intent-filter'li komponent uchun majburiy, bo'lmasa build yiqiladi
-- `android:name="${applicationName}"` **qo'shildi** — Flutter'ning `FlutterApplication` sinfini ulaydi
+- `android:name="${applicationName}"` **qo'shildi** — AGP bu placeholder'ni Flutter'ning `BaseApplicationNameHandler` orqali almashtiradi. Bu loyihada u `android.app.Application` ga yechiladi (`FlutterApplication` ga emas — u faqat maxsus holatlarda ishlatiladi)
 - `android:taskAffinity=""` **qo'shildi**
 - `<queries>` bloki **qo'shildi**
 - `SplashScreenDrawable` meta-data **olib tashlandi** — deprecated, zamonaviy Flutter uni e'tiborsiz qoldiradi
@@ -1271,13 +1271,16 @@ cd android && ./gradlew :app:processDebugMainManifest --no-daemon 2>&1 | tail -1
 
 Expected: `BUILD SUCCESSFUL`. `android:exported` yetishmasa yoki `package` atributi qolgan bo'lsa, aynan shu yerda xato beradi.
 
-So'ng birlashtirilgan natijani ko'ring:
+So'ng birlashtirilgan natijani ko'ring. **Yo'lni aniq ko'rsating** — `find | head -1` ilova moduliniki o'rniga plugin kutubxonasining manifestini tanlab qo'yadi (loyihada 7 ta modul bor):
 
 ```bash
-find android/../build -name "AndroidManifest.xml" -path "*merged*" 2>/dev/null | head -1 | xargs grep -E "exported|applicationName|package=|queries|PROCESS_TEXT" 2>/dev/null
+grep -E "exported|applicationName|queries|PROCESS_TEXT|package=" \
+  build/app/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml
 ```
 
-Tekshiring: `android:exported="true"` bor, `package=` atributi **yo'q**, `<queries>` bloki bor.
+Tekshiring: `android:exported="true"` bor, `<queries>` bloki bor.
+
+> ⚠️ **Birlashtirilgan manifestda `package="uz.iportal.tasbih01.tasbih"` BO'LADI — bu to'g'ri.** AGP `package=` ni *manba* manifestlarida taqiqlaydi, lekin `namespace`/`applicationId` dan olib *natija* manifestiga o'zi yozadi — APK aynan shu shaklni talab qiladi. Ya'ni uning **mavjudligi** `applicationId` o'zgarmaganining ijobiy dalili. Taqiq faqat manba manifestlariga tegishli va u 2-qadamda tekshiriladi.
 
 - [ ] **Step 5: Qurilmada tekshirish (qurilma mavjud bo'lsa)**
 
@@ -1301,8 +1304,12 @@ Expected: ilova ochiladi, vibratsiya ishlaydi, hisob saqlanadi.
 
 - [ ] **Step 6: Commit**
 
+Uchchala manifest ham stage qilinadi — `debug` va `profile` ni tarixda tuzatilmagan holda qoldirish mumkin emas.
+
 ```bash
-git add android/app/src/main/AndroidManifest.xml
+git add android/app/src/main/AndroidManifest.xml \
+        android/app/src/debug/AndroidManifest.xml \
+        android/app/src/profile/AndroidManifest.xml
 git commit -m "chore(android): modernize manifest for targetSdk 36
 
 - add android:exported (mandatory for targetSdk 31+, hard build error
