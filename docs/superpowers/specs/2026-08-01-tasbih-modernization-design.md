@@ -104,8 +104,13 @@ ilova crash qiladi.
 
 **Ortiqcha disk yozuvi** — `lib/main.dart:101-150`
 
-`changerPlus()` bitta bosishda `saveValues()` ni **4 marta** chaqiradi, har biri 5 ta
-`prefs.setInt()` — ya'ni 20 ta platform channel chaqiruvi bitta bosishda.
+`changerPlus()` da `saveValues()` ning **4 ta chaqiruv joyi** bor: uchtasi bir-birini istisno
+qiluvchi shoxchalarda, bittasi shartsiz dumda. Ya'ni bitta bosishda **2 tasi** bajariladi
+(bitta shoxcha + dum), har biri 5 ta `prefs.setInt()` → **10 ta platform channel chaqiruvi**
+bitta bosishda. Yangi kodda bu bitta debounce'li yozuvga tushadi.
+
+> Dastlab bu yerda "4 marta / 20 chaqiruv" deb yozilgan edi — chaqiruv joylari sanalgan,
+> bajarilishi emas. Task 9 review'i mutatsion tekshiruv paytida buni topdi va tuzatdi.
 
 **`setState` ichida async I/O** — `lib/main.dart:156-158`, va `setState` ichida
 `Vibration.vibrate()` side effect — `lib/main.dart:97`, `117`, `127`.
