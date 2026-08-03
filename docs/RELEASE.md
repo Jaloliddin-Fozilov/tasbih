@@ -1,19 +1,35 @@
 # Release qadamlari
 
-Bu modernizatsiya tugagan. Chiqarishdan oldin ikkita qadam qoldi —
-ikkalasi ham qo'lda bajariladi.
+Bu modernizatsiya tugagan. Chiqarishdan oldin bitta qadam qoldi —
+qurilmada tekshirish. versionCode hal qilindi (quyida).
 
-## 1. versionCode
+## 1. versionCode — ✅ BAJARILDI
 
-Play Console → Tasbih → Production → eng oxirgi release'dagi
-`versionCode` raqamini oling.
+Play Console'dan aniqlandi (2026-08-03):
 
-`pubspec.yaml` dagi qatorni yangilang:
+| Код версии | Название версии | Holat |
+|---|---|---|
+| **3** | **2.0.0** | Активно — 2022-09-03, 177 mamlakat |
+| 2 | 2.0.0 | Неактивно |
+| 1 | 1.0.0 | Неактивно |
 
-    version: 1.1.0+<o'sha raqam + 1>
+`pubspec.yaml` endi:
 
-Hozir u `1.0.0+1` da turibdi va ataylab tegilmagan — Play'dagi
-haqiqiy raqam noma'lum edi.
+    version: 2.1.0+4
+
+`versionCode 4` — Play'dagi eng yuqori (3) dan bittaga katta.
+
+`versionName 2.1.0` — minor bump, chunki foydalanuvchi uchun hech narsa
+o'zgarmagan; butun ish ichki. Major bump (`3.0.0`) ko'rinishda yangilik
+borligini anglatardi va noto'g'ri signal berardi.
+
+> **Eslatma.** `pubspec.yaml` va `android/local.properties` ikkalasi ham
+> `1.0.0` / `1` da qolib ketgan edi, garchi Play'da `2.0.0` / `3` turgan
+> bo'lsa ham — demak 2022-yildagi build'lar `--build-name` va
+> `--build-number` bilan qo'lda berilgan. Endi manba fayl haqiqatga mos.
+>
+> Agar reja bo'yicha `1.1.0+2` qo'yilganida, Play uni **rad etardi**
+> (`versionCode 2 <= 3`), va nomi ham `2.0.0` dan orqaga ketardi.
 
 ## 2. Qurilmada tekshirish
 
@@ -185,8 +201,12 @@ Golden MD5 (o'zgartirilmasin):
   shu ID bo'yicha bog'laydi.
 * SharedPreferences diskdagi kalitlari — mavjud foydalanuvchilar
   hisobi shularda yotibdi.
-* `version: 1.0.0+1` — yuqoridagi 1-qadam.
 * Runtime bog'liqliklar: yangisi qo'shilmagan.
+
+## O'zgargan
+
+* `version:` — `1.0.0+1` → **`2.1.0+4`**. Play Console'dagi haqiqiy
+  raqamlar bo'yicha: eng yuqori `versionCode` 3, `versionName` 2.0.0 edi.
 
 ## Merge holati
 
