@@ -40,8 +40,9 @@ void main() {
     );
   });
 
-  testWidgets('uzun zikr matni (14px shrift) ko\'rinishi',
-      (WidgetTester tester) async {
+  testWidgets('uzun zikr matni (14px shrift) ko\'rinishi', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'isDarkToSave': false,
       'currentToSave': 0,

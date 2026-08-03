@@ -156,15 +156,27 @@ void main() {
   /// Faqat `allToSave` ni tekshirish maydonlar almashib ketganini ko'rmaydi,
   /// shuning uchun beshtasi ham nomi bilan tasdiqlanadi.
   void expectStoredTotal(SharedPreferences prefs, int total) {
-    expect(prefs.getBool(TasbihRepository.keyIsDark), isTrue,
-        reason: 'isDarkToSave');
-    expect(prefs.getInt(TasbihRepository.keyCurrent), 8,
-        reason: 'currentToSave');
+    expect(
+      prefs.getBool(TasbihRepository.keyIsDark),
+      isTrue,
+      reason: 'isDarkToSave',
+    );
+    expect(
+      prefs.getInt(TasbihRepository.keyCurrent),
+      8,
+      reason: 'currentToSave',
+    );
     expect(prefs.getInt(TasbihRepository.keyTotal), total, reason: 'allToSave');
-    expect(prefs.getInt(TasbihRepository.keyDhikrIndex), 1,
-        reason: 'textCountToSave');
-    expect(prefs.getInt(TasbihRepository.keyCycleCount), 12,
-        reason: 'textCountAllToSave');
+    expect(
+      prefs.getInt(TasbihRepository.keyDhikrIndex),
+      1,
+      reason: 'textCountToSave',
+    );
+    expect(
+      prefs.getInt(TasbihRepository.keyCycleCount),
+      12,
+      reason: 'textCountAllToSave',
+    );
   }
 
   /// Bosishdan keyin, lekin debounce oynasi tugamasdan oldin diskda hali eski
@@ -182,8 +194,9 @@ void main() {
   }
 
   group('dispose zanjiri', () {
-    testWidgets('daraxt yechilganda kutilayotgan bosishlar diskka tushadi',
-        (WidgetTester tester) async {
+    testWidgets('daraxt yechilganda kutilayotgan bosishlar diskka tushadi', (
+      WidgetTester tester,
+    ) async {
       final SharedPreferences prefs = await seedStore();
       await pumpApp(tester, TasbihRepository(prefs));
 
@@ -198,8 +211,9 @@ void main() {
       expectStoredTotal(prefs, _totalAfterTaps);
     });
 
-    testWidgets('flush() dispose() dan oldin va u tugagach chaqiriladi',
-        (WidgetTester tester) async {
+    testWidgets('flush() dispose() dan oldin va u tugagach chaqiriladi', (
+      WidgetTester tester,
+    ) async {
       final SharedPreferences prefs = await seedStore();
       final _RecordingRepository repository = _RecordingRepository(prefs);
       await pumpApp(tester, repository);
@@ -216,15 +230,17 @@ void main() {
           _RecordingRepository.flushFinished,
           _RecordingRepository.disposed,
         ],
-        reason: '`State.dispose()` sinxron, `await` qilib bo\'lmaydi — zanjir '
+        reason:
+            '`State.dispose()` sinxron, `await` qilib bo\'lmaydi — zanjir '
             '`whenComplete` bilan tuzilishi kerak, aks holda `dispose()` '
             'yozuv tugashini kutmaydi',
       );
       expectStoredTotal(prefs, _totalAfterTaps);
     });
 
-    testWidgets('dispose() aynan bir marta chaqiriladi',
-        (WidgetTester tester) async {
+    testWidgets('dispose() aynan bir marta chaqiriladi', (
+      WidgetTester tester,
+    ) async {
       final SharedPreferences prefs = await seedStore();
       final _RecordingRepository repository = _RecordingRepository(prefs);
       await pumpApp(tester, repository);
@@ -236,8 +252,9 @@ void main() {
       // shuning uchun "necha marta chaqirildi" emas, "aynan bir marta"
       // tekshiriladi — ikkinchi chaqiruv testni allaqachon yiqitgan bo'lardi.
       expect(
-        repository.calls
-            .where((String call) => call == _RecordingRepository.disposed),
+        repository.calls.where(
+          (String call) => call == _RecordingRepository.disposed,
+        ),
         hasLength(1),
       );
       expect(tester.takeException(), isNull);
@@ -253,8 +270,9 @@ void main() {
       AppLifecycleState.hidden,
       AppLifecycleState.detached,
     ]) {
-      testWidgets('$state — kutilayotgan bosishlar diskka tushadi',
-          (WidgetTester tester) async {
+      testWidgets('$state — kutilayotgan bosishlar diskka tushadi', (
+        WidgetTester tester,
+      ) async {
         final SharedPreferences prefs = await seedStore();
         await pumpApp(tester, TasbihRepository(prefs));
 
@@ -288,8 +306,9 @@ void main() {
       await unmountApp(tester);
     });
 
-    testWidgets('daraxt yechilgach hook boshqa flush chaqirmaydi',
-        (WidgetTester tester) async {
+    testWidgets('daraxt yechilgach hook boshqa flush chaqirmaydi', (
+      WidgetTester tester,
+    ) async {
       final SharedPreferences prefs = await seedStore();
       final _RecordingRepository repository = _RecordingRepository(prefs);
       await pumpApp(tester, repository);
@@ -306,7 +325,8 @@ void main() {
       expect(
         repository.calls,
         callsAtUnmount,
-        reason: 'yechilgan daraxt hayot-sikl xabarini boshqa ko\'rmasligi '
+        reason:
+            'yechilgan daraxt hayot-sikl xabarini boshqa ko\'rmasligi '
             'kerak',
       );
       expect(tester.takeException(), isNull);
@@ -314,8 +334,9 @@ void main() {
   });
 
   group('qayta qurish chegarasi', () {
-    testWidgets('bosish MaterialApp ni qayta qurmaydi',
-        (WidgetTester tester) async {
+    testWidgets('bosish MaterialApp ni qayta qurmaydi', (
+      WidgetTester tester,
+    ) async {
       final SharedPreferences prefs = await seedStore();
       await pumpApp(tester, TasbihRepository(prefs));
       final MaterialApp before = tester.widget<MaterialApp>(
@@ -330,7 +351,8 @@ void main() {
       expect(
         tester.widget<MaterialApp>(find.byType(MaterialApp)),
         same(before),
-        reason: '`MaterialApp` faqat `controller.isDark` ga obuna bo\'lishi '
+        reason:
+            '`MaterialApp` faqat `controller.isDark` ga obuna bo\'lishi '
             'kerak; `controller.state` ga obuna bo\'lsa har bosishda butun '
             'daraxt qayta quriladi',
       );
@@ -338,8 +360,9 @@ void main() {
       await unmountApp(tester);
     });
 
-    testWidgets('theme almashganda MaterialApp qayta quriladi',
-        (WidgetTester tester) async {
+    testWidgets('theme almashganda MaterialApp qayta quriladi', (
+      WidgetTester tester,
+    ) async {
       final SharedPreferences prefs = await seedStore();
       await pumpApp(tester, TasbihRepository(prefs));
       final MaterialApp before = tester.widget<MaterialApp>(

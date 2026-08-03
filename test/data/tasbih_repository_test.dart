@@ -1,7 +1,3 @@
-// `fake_async` to'g'ridan-to'g'ri bog'liqlik emas — u `flutter_test` orqali
-// keladi va uni `pubspec.yaml` ga qo'shish shart emas. Lint shu bitta joyda
-// ataylab susaytirilgan.
-// ignore: depend_on_referenced_packages
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,41 +43,45 @@ void main() {
       expect(repository.load(), TasbihSnapshot.initial);
     });
 
-    test('2021-yilgi ma\'lumot — har bir maydon o\'z kalitidan o\'qiladi',
-        () async {
-      // Amalda `currentToSave` va `textCountAllToSave` ko'pincha teng bo'ladi
-      // (2021-yilgi `changerPlus()` ikkalasini bir bosishda oshiradi). Aynan
-      // shu "realistik" fixture ikkala kalitni almashtirib yuborgan xatoni
-      // ko'rinmas qilib qo'yardi, shuning uchun bu yerda ular ajratilgan.
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'isDarkToSave': true,
-        'currentToSave': 12,
-        'allToSave': 4321,
-        'textCountToSave': 2,
-        'textCountAllToSave': 7,
-        // Eski, ishlatilmaydigan kalit — e'tiborsiz qoldirilishi kerak.
-        _legacyCountKey: 33,
-      });
-      final TasbihRepository repository = await TasbihRepository.open();
+    test(
+      '2021-yilgi ma\'lumot — har bir maydon o\'z kalitidan o\'qiladi',
+      () async {
+        // Amalda `currentToSave` va `textCountAllToSave` ko'pincha teng bo'ladi
+        // (2021-yilgi `changerPlus()` ikkalasini bir bosishda oshiradi). Aynan
+        // shu "realistik" fixture ikkala kalitni almashtirib yuborgan xatoni
+        // ko'rinmas qilib qo'yardi, shuning uchun bu yerda ular ajratilgan.
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'isDarkToSave': true,
+          'currentToSave': 12,
+          'allToSave': 4321,
+          'textCountToSave': 2,
+          'textCountAllToSave': 7,
+          // Eski, ishlatilmaydigan kalit — e'tiborsiz qoldirilishi kerak.
+          _legacyCountKey: 33,
+        });
+        final TasbihRepository repository = await TasbihRepository.open();
 
-      final TasbihSnapshot snapshot = repository.load();
+        final TasbihSnapshot snapshot = repository.load();
 
-      expect(snapshot.isDark, isTrue, reason: 'isDarkToSave');
-      expect(snapshot.current, 12, reason: 'currentToSave');
-      expect(snapshot.total, 4321, reason: 'allToSave');
-      expect(snapshot.dhikrIndex, 2, reason: 'textCountToSave');
-      expect(snapshot.cycleCount, 7, reason: 'textCountAllToSave');
-    });
+        expect(snapshot.isDark, isTrue, reason: 'isDarkToSave');
+        expect(snapshot.current, 12, reason: 'currentToSave');
+        expect(snapshot.total, 4321, reason: 'allToSave');
+        expect(snapshot.dhikrIndex, 2, reason: 'textCountToSave');
+        expect(snapshot.cycleCount, 7, reason: 'textCountAllToSave');
+      },
+    );
 
-    test('buzilgan dhikrIndex clamp qilinadi (RangeError bo\'lmaydi)',
-        () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'textCountToSave': 7,
-      });
-      final TasbihRepository repository = await TasbihRepository.open();
+    test(
+      'buzilgan dhikrIndex clamp qilinadi (RangeError bo\'lmaydi)',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'textCountToSave': 7,
+        });
+        final TasbihRepository repository = await TasbihRepository.open();
 
-      expect(repository.load().dhikrIndex, 3);
-    });
+        expect(repository.load().dhikrIndex, 3);
+      },
+    );
 
     test('manfiy dhikrIndex nolga clamp qilinadi', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
@@ -114,7 +114,8 @@ void main() {
       expect(
         repository.load().cycleCount,
         -1,
-        reason: '2021-yilgi changerPlus() inkrementdan oldin -1 yozadi; '
+        reason:
+            '2021-yilgi changerPlus() inkrementdan oldin -1 yozadi; '
             'uni 0 ga ko\'tarish tsiklni bir bosishga siljitadi',
       );
     });
@@ -187,7 +188,8 @@ void main() {
       expect(
         prefs.getInt(_legacyCountKey),
         33,
-        reason: 'shartnoma: yangi kod countToSave ni e\'tiborsiz qoldiradi, '
+        reason:
+            'shartnoma: yangi kod countToSave ni e\'tiborsiz qoldiradi, '
             'lekin hech qachon o\'chirmaydi',
       );
     });
@@ -219,28 +221,31 @@ void main() {
       await repository.flush();
     });
 
-    test('flush() `_pending` ni tozalaydi — ikkinchi flush qayta yozmaydi',
-        () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final TasbihRepository repository = await TasbihRepository.open();
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
+    test(
+      'flush() `_pending` ni tozalaydi — ikkinchi flush qayta yozmaydi',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final TasbihRepository repository = await TasbihRepository.open();
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      repository.save(_writeFixture);
-      await repository.flush();
-      expect(prefs.getInt(TasbihRepository.keyTotal), 42);
+        repository.save(_writeFixture);
+        await repository.flush();
+        expect(prefs.getInt(TasbihRepository.keyTotal), 42);
 
-      // Diskni boshqa yo'l bilan o'zgartiramiz.
-      await prefs.setInt(TasbihRepository.keyTotal, 777);
+        // Diskni boshqa yo'l bilan o'zgartiramiz.
+        await prefs.setInt(TasbihRepository.keyTotal, 777);
 
-      await repository.flush();
+        await repository.flush();
 
-      expect(
-        prefs.getInt(TasbihRepository.keyTotal),
-        777,
-        reason: 'kutilayotgan yozuv bo\'lmagach, ikkinchi flush eskirgan '
-            'holatni qaytarib yozmasligi kerak',
-      );
-    });
+        expect(
+          prefs.getInt(TasbihRepository.keyTotal),
+          777,
+          reason:
+              'kutilayotgan yozuv bo\'lmagach, ikkinchi flush eskirgan '
+              'holatni qaytarib yozmasligi kerak',
+        );
+      },
+    );
 
     test('disk kalitlari 2021-yilgi nomlarda qoladi', () {
       expect(TasbihRepository.keyIsDark, 'isDarkToSave');
@@ -316,7 +321,8 @@ void main() {
           expect(
             prefs.getInt(TasbihRepository.keyTotal),
             isNull,
-            reason: '$i-chi save\'dan keyin ham disk tegilmagan bo\'lishi '
+            reason:
+                '$i-chi save\'dan keyin ham disk tegilmagan bo\'lishi '
                 'kerak — oldingi taymer bekor qilinadi',
           );
           expect(

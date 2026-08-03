@@ -29,8 +29,8 @@ class TasbihController {
     required this._repository,
     required TasbihSnapshot initial,
     this._vibrate = _defaultVibrate,
-  })  : state = ValueNotifier<TasbihSnapshot>(initial),
-        isDark = ValueNotifier<bool>(initial.isDark);
+  }) : state = ValueNotifier<TasbihSnapshot>(initial),
+       isDark = ValueNotifier<bool>(initial.isDark);
 
   /// Zikr almashganda beriladigan vibratsiya davomiyligi.
   static const int dhikrChangeVibrationMs = 350;
@@ -108,12 +108,7 @@ class TasbihController {
   void reset() {
     _vibrate(resetVibrationMs);
     _update(
-      snapshot.copyWith(
-        current: 0,
-        total: 0,
-        dhikrIndex: 0,
-        cycleCount: 0,
-      ),
+      snapshot.copyWith(current: 0, total: 0, dhikrIndex: 0, cycleCount: 0),
     );
   }
 

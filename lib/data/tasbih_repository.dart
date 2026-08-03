@@ -50,8 +50,10 @@ class TasbihRepository {
       isDark: _prefs.getBool(keyIsDark) ?? false,
       current: math.max(0, _prefs.getInt(keyCurrent) ?? 0),
       total: math.max(0, _prefs.getInt(keyTotal) ?? 0),
-      dhikrIndex:
-          (_prefs.getInt(keyDhikrIndex) ?? 0).clamp(0, DhikrCatalog.all.length - 1),
+      dhikrIndex: (_prefs.getInt(keyDhikrIndex) ?? 0).clamp(
+        0,
+        DhikrCatalog.all.length - 1,
+      ),
       // `-1` — buzilgan qiymat emas, diskdagi **qonuniy** eski qiymat.
       // 2021-yilgi `changerPlus()` avval `textCountAll = -1` qilib saqlaydi,
       // so'ng `textCountAll++` qilib yana saqlaydi (main.dart, ~137-149).

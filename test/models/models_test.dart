@@ -23,8 +23,13 @@ const TasbihSnapshot _base = TasbihSnapshot(
 ///
 /// `copyWith` testlari sinfning o'z `==` operatoriga tayanmasligi kerak: aks
 /// holda buzilgan `==` buzilgan `copyWith` ni yashirib yuborishi mumkin edi.
-List<Object> _fieldsOf(TasbihSnapshot s) =>
-    <Object>[s.isDark, s.current, s.total, s.dhikrIndex, s.cycleCount];
+List<Object> _fieldsOf(TasbihSnapshot s) => <Object>[
+  s.isDark,
+  s.current,
+  s.total,
+  s.dhikrIndex,
+  s.cycleCount,
+];
 
 void main() {
   group('DhikrCatalog', () {
@@ -33,10 +38,12 @@ void main() {
     });
 
     test('takror sonlari 2021-yilgi qiymatlarda', () {
-      expect(
-        DhikrCatalog.all.map((Dhikr d) => d.count).toList(),
-        <int>[33, 33, 33, 1],
-      );
+      expect(DhikrCatalog.all.map((Dhikr d) => d.count).toList(), <int>[
+        33,
+        33,
+        33,
+        1,
+      ]);
     });
 
     test('matnlar 2021-yilgi qiymatlarda', () {
@@ -103,38 +110,53 @@ void main() {
     });
 
     test('copyWith isDark maydonini o\'zgartiradi', () {
-      expect(
-        _fieldsOf(_base.copyWith(isDark: true)),
-        <Object>[true, 5, 100, 2, 7],
-      );
+      expect(_fieldsOf(_base.copyWith(isDark: true)), <Object>[
+        true,
+        5,
+        100,
+        2,
+        7,
+      ]);
     });
 
     test('copyWith current maydonini o\'zgartiradi', () {
-      expect(
-        _fieldsOf(_base.copyWith(current: 6)),
-        <Object>[false, 6, 100, 2, 7],
-      );
+      expect(_fieldsOf(_base.copyWith(current: 6)), <Object>[
+        false,
+        6,
+        100,
+        2,
+        7,
+      ]);
     });
 
     test('copyWith total maydonini o\'zgartiradi', () {
-      expect(
-        _fieldsOf(_base.copyWith(total: 101)),
-        <Object>[false, 5, 101, 2, 7],
-      );
+      expect(_fieldsOf(_base.copyWith(total: 101)), <Object>[
+        false,
+        5,
+        101,
+        2,
+        7,
+      ]);
     });
 
     test('copyWith dhikrIndex maydonini o\'zgartiradi', () {
-      expect(
-        _fieldsOf(_base.copyWith(dhikrIndex: 3)),
-        <Object>[false, 5, 100, 3, 7],
-      );
+      expect(_fieldsOf(_base.copyWith(dhikrIndex: 3)), <Object>[
+        false,
+        5,
+        100,
+        3,
+        7,
+      ]);
     });
 
     test('copyWith cycleCount maydonini o\'zgartiradi', () {
-      expect(
-        _fieldsOf(_base.copyWith(cycleCount: 8)),
-        <Object>[false, 5, 100, 2, 8],
-      );
+      expect(_fieldsOf(_base.copyWith(cycleCount: 8)), <Object>[
+        false,
+        5,
+        100,
+        2,
+        8,
+      ]);
     });
 
     test('bir xil qiymatli ikki snapshot teng', () {

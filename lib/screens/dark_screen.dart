@@ -43,12 +43,16 @@ class DarkScreen extends StatelessWidget {
             child: ValueListenableBuilder<TasbihSnapshot>(
               valueListenable: controller.state,
               builder:
-                  (BuildContext context, TasbihSnapshot snapshot, Widget? child) {
-                return Text(
-                  snapshot.total.toString(),
-                  style: const TextStyle(color: Colors.white, fontSize: 90),
-                );
-              },
+                  (
+                    BuildContext context,
+                    TasbihSnapshot snapshot,
+                    Widget? child,
+                  ) {
+                    return Text(
+                      snapshot.total.toString(),
+                      style: const TextStyle(color: Colors.white, fontSize: 90),
+                    );
+                  },
             ),
           ),
         ),

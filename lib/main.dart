@@ -19,10 +19,7 @@ Future<void> main() async {
 
   runApp(
     TasbihApp(
-      controller: TasbihController(
-        repository: repository,
-        initial: initial,
-      ),
+      controller: TasbihController(repository: repository, initial: initial),
     ),
   );
 }

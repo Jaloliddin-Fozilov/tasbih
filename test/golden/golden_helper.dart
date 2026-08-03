@@ -67,10 +67,7 @@ const List<ImageProvider<Object>> kAppImageProviders = <ImageProvider<Object>>[
     height: 2016,
     policy: ResizeImagePolicy.fit,
   ),
-  ResizeImage(
-    AssetImage('assets/images/image.webp'),
-    width: 750,
-  ),
+  ResizeImage(AssetImage('assets/images/image.webp'), width: 750),
 ];
 
 Future<void> precacheAppImages(WidgetTester tester) async {

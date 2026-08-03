@@ -28,10 +28,8 @@ class DhikrLabel extends StatelessWidget {
         final Dhikr dhikr = DhikrCatalog.all[snapshot.dhikrIndex];
         return Center(
           child: GestureDetector(
-            onTap: () => showDhikrPicker(
-              context: context,
-              controller: controller,
-            ),
+            onTap: () =>
+                showDhikrPicker(context: context, controller: controller),
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
