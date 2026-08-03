@@ -3779,22 +3779,59 @@ avoid_print and use_super_parameters."
 - Consumes: barcha oldingi tasklar
 - Produces: chiqarishga tayyor branch
 
-- [ ] **Step 1: Play Console'dagi hozirgi `versionCode` ni so'rash**
+- [ ] **Step 1: `version:` qatori — TEGILMAYDI**
 
-Foydalanuvchidan Google Play Console → Tasbih → Production → hozirgi eng yuqori **versionCode** raqamini **so'rang va javobini kuting**.
+> **Foydalanuvchi Play Console'dagi hozirgi `versionCode` ni bilmasligini aytdi.** Shuning uchun `pubspec.yaml` dagi `version:` qatori **o'zgartirilmaydi** va hozirgi `1.0.0+1` holida qoladi.
+>
+> Buni taxmin qilib qo'yish mumkin emas: Play'dagi raqamdan kichik yoki teng `versionCode` bilan yuklash rad etiladi, va noto'g'ri raqam qo'yish keyinchalik chalkashlik keltiradi.
+>
+> Bu **yagona qolgan qo'lda bajariladigan qadam** bo'lib qoladi va yakuniy hisobotda aniq ko'rsatiladi.
 
-`pubspec.yaml` da hozir `version: 1.0.0+1` turibdi, lekin bu 2022-yildan yangilanmagan va Play'dagi haqiqiy raqam undan katta bo'lishi mumkin.
+- [ ] **Step 2: Release uchun qolgan qadamni hujjatlashtirish**
 
-- [ ] **Step 2: Versiyani yangilash**
+`docs/RELEASE.md` faylini yarating va unga quyidagilarni yozing:
 
-`pubspec.yaml` dagi `version:` qatorini yangilang. Format: `<versionName>+<versionCode>`.
+```markdown
+# Release qadamlari
 
-`versionCode` = 1-qadamda olingan raqam **+ 1**. `versionName` esa `1.1.0` (bu katta ichki yangilanish).
+Bu modernizatsiya tugagan. Chiqarishdan oldin ikkita qadam qoldi —
+ikkalasi ham qo'lda bajariladi.
 
-Masalan, Play'dagi versionCode `3` bo'lsa:
-```yaml
-version: 1.1.0+4
+## 1. versionCode
+
+Play Console → Tasbih → Production → eng oxirgi release'dagi
+`versionCode` raqamini oling.
+
+`pubspec.yaml` dagi qatorni yangilang:
+
+    version: 1.1.0+<o'sha raqam + 1>
+
+Hozir u `1.0.0+1` da turibdi va ataylab tegilmagan — Play'dagi
+haqiqiy raqam noma'lum edi.
+
+## 2. Qurilmada tekshirish
+
+Quyidagilar shu paytgacha HECH QACHON haqiqiy qurilmada
+tekshirilmagan (bu mashinada Android emulyatori ishlamaydi va
+lokal production build taqiqlangan):
+
+- [ ] Ilova ochiladi va crash qilmaydi
+- [ ] Tugma bosilganda hisob oshadi va tugma buriladi
+- [ ] **Vibratsiya ishlaydi** — R8 `vibration` yoki `device_info_plus`
+      plugin sinfini o'chirmaganini isbotlaydi
+- [ ] Zikr dialogi ochiladi, tanlov ishlaydi
+- [ ] Theme almashadi
+- [ ] Ilovani butunlay yopib qayta oching → **hisob saqlangan**
+      (SharedPreferences + R8 birga ishlayapti)
+- [ ] **Edge-to-edge** — har ikki ekranda matn status bar yoki
+      gesture bar ostiga kirmayaptimi, overflow chizig'i yo'qmi.
+      Qurilmani burab ham ko'ring. Batafsil: reja Task 18 Step 5.
+
+Qurilma bo'lmasa — Play'ning **internal testing** trekiga yuklang,
+production'ga emas.
 ```
+
+Faylni commit qiling.
 
 - [ ] **Step 3: Yakuniy to'liq tekshiruv**
 
