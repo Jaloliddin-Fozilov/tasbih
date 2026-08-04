@@ -116,31 +116,31 @@ class _MyAppState extends State<MyApp> {
               children: [
                 LanguageItem(
                   languageName: 'uzbek'.i18n(),
-                  imageUrl: 'assets/images/uzbekistan.png',
+                  imageUrl: 'assets/images/uzbekistan.webp',
                   languageCode: 'uz',
                   countryCode: 'UZ',
                 ),
                 LanguageItem(
                   languageName: 'uzbek_cyrl'.i18n(),
-                  imageUrl: 'assets/images/uzbekistan.png',
+                  imageUrl: 'assets/images/uzbekistan.webp',
                   languageCode: 'uz',
                   countryCode: 'Cyrl',
                 ),
                 LanguageItem(
                   languageName: 'english'.i18n(),
-                  imageUrl: 'assets/images/united-states.png',
+                  imageUrl: 'assets/images/united-states.webp',
                   languageCode: 'en',
                   countryCode: 'EN',
                 ),
                 LanguageItem(
                   languageName: 'russian'.i18n(),
-                  imageUrl: 'assets/images/russia.png',
+                  imageUrl: 'assets/images/russia.webp',
                   languageCode: 'ru',
                   countryCode: 'RU',
                 ),
                 LanguageItem(
                   languageName: 'turk'.i18n(),
-                  imageUrl: 'assets/images/turkey.png',
+                  imageUrl: 'assets/images/turkey.webp',
                   languageCode: 'tr',
                   countryCode: 'TR',
                 ),

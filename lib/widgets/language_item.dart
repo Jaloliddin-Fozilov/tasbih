@@ -23,7 +23,14 @@ class LanguageItem extends StatelessWidget {
         width: 36,
         height: 36,
         child: CircleAvatar(
-          backgroundImage: AssetImage(imageUrl),
+          // Bayroq 36 logical px da chiziladi — 3x DPI da 108 fizik piksel.
+          // Asl PNG'lar 512x512 edi, ya'ni har biri 1 MB ga dekod bo'lardi,
+          // beshtasi birga 4 MB. ResizeImage buni 144 px bilan cheklaydi.
+          backgroundImage: ResizeImage(
+            AssetImage(imageUrl),
+            width: 144,
+            policy: ResizeImagePolicy.fit,
+          ),
         ),
       ),
       title: Text(languageName),
