@@ -47,3 +47,6 @@ app.*.map.json
 
 # Gradle build output inside android/
 /android/build/
+
+# Test coverage output
+coverage/
