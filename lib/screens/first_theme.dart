@@ -83,7 +83,15 @@ class _FirstThemeState extends State<FirstTheme> {
               MediaQuery.of(context).padding.top,
           decoration: const BoxDecoration(
             image: DecorationImage(
-              image: AssetImage('assets/images/background.png'),
+              // ResizeImage dekod qilinadigan xotirani asset hajmidan qat'i
+              // nazar cheklaydi. Asl PNG 3543x4961 edi va to'liq o'lchamda
+              // 67 MB ga dekod bo'lardi — Flutter'ning 100 MB lik
+              // ImageCache byudjetining uchdan ikkisi, bitta rasm uchun.
+              image: ResizeImage(
+                AssetImage('assets/images/background.webp'),
+                height: 2016,
+                policy: ResizeImagePolicy.fit,
+              ),
               fit: BoxFit.cover,
             ),
           ),

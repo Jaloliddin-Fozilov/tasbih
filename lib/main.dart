@@ -116,31 +116,31 @@ class _MyAppState extends State<MyApp> {
               children: [
                 LanguageItem(
                   languageName: 'uzbek'.i18n(),
-                  imageUrl: 'assets/images/uzbekistan.png',
+                  imageUrl: 'assets/images/uzbekistan.webp',
                   languageCode: 'uz',
                   countryCode: 'UZ',
                 ),
                 LanguageItem(
                   languageName: 'uzbek_cyrl'.i18n(),
-                  imageUrl: 'assets/images/uzbekistan.png',
+                  imageUrl: 'assets/images/uzbekistan.webp',
                   languageCode: 'uz',
                   countryCode: 'Cyrl',
                 ),
                 LanguageItem(
                   languageName: 'english'.i18n(),
-                  imageUrl: 'assets/images/united-states.png',
+                  imageUrl: 'assets/images/united-states.webp',
                   languageCode: 'en',
                   countryCode: 'EN',
                 ),
                 LanguageItem(
                   languageName: 'russian'.i18n(),
-                  imageUrl: 'assets/images/russia.png',
+                  imageUrl: 'assets/images/russia.webp',
                   languageCode: 'ru',
                   countryCode: 'RU',
                 ),
                 LanguageItem(
                   languageName: 'turk'.i18n(),
-                  imageUrl: 'assets/images/turkey.png',
+                  imageUrl: 'assets/images/turkey.webp',
                   languageCode: 'tr',
                   countryCode: 'TR',
                 ),
@@ -200,12 +200,19 @@ class _MyAppState extends State<MyApp> {
       title: "title".i18n(),
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        // Ilova 2022-yilda Material 2 da qurilgan. Zamonaviy Flutter'da
+        // useMaterial3 default `true` bo'lib, u AppBar sarlavha uslubi
+        // (M2: 20px w500, M3: 22px w400), elevation, surface tint va
+        // typography'ni o'zgartiradi. Play'dagi versiya bilan bir xil
+        // ko'rinish uchun M2 aniq qulflanadi.
+        useMaterial3: false,
         fontFamily: 'Andika',
         primaryColor: const Color.fromRGBO(2, 25, 69, 1),
         scaffoldBackgroundColor:
             widget.isDark ? Colors.black : const Color.fromRGBO(2, 25, 69, 1),
         textTheme: const TextTheme(
-          bodyText2: TextStyle(
+          // `bodyText2` Material 3 da `bodyMedium` deb qayta nomlangan.
+          bodyMedium: TextStyle(
             color: Color.fromRGBO(224, 191, 94, 1),
           ),
         ),

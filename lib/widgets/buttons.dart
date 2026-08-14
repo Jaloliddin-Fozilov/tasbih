@@ -31,8 +31,12 @@ class _ButtonsState extends State<Buttons> {
             },
             borderRadius: BorderRadius.circular(180),
             child: Image.asset(
-              'assets/images/image.png',
+              'assets/images/image.webp',
               width: 250,
+              // Ekranda 250 logical px. 3x DPI da bu 750 fizik piksel —
+              // undan kattasini dekod qilish bekor xotira va bekor vaqt.
+              // Asl PNG 2500x2500 edi, ya'ni 10x ortiqcha.
+              cacheWidth: 750,
             ),
           ),
         ],
